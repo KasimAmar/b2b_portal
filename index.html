@@ -259,9 +259,9 @@
             </div>
         </div>
 
-        <div class="card">
-
+                <div class="card">
             <h3>3. Оптовые клиенты и уровни скидок</h3>
+            <input type="hidden" id="editClientId" value="">
             <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
                 <div>
                     <label>Название организации</label>
@@ -279,8 +279,9 @@
                     <label>Отсрочка (дней)</label>
                     <input type="number" id="newClientDelay" value="14">
                 </div>
-                <button class="btn" onclick="addClient()">Добавить</button>
+                <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
+
             <table>
                 <thead>
                     <tr>
@@ -623,7 +624,7 @@
         reader.readAsDataURL(file);
     }
 
-    function renderClientsTable() {
+        function renderClientsTable() {
         const tbody = document.getElementById('clientsTableBody');
         tbody.innerHTML = clients.map((c, idx) => `
             <tr>
@@ -631,12 +632,26 @@
                 <td><code>${c.code}</code></td>
                 <td>${c.discount}%</td>
                 <td>${c.delayDays} дн.</td>
-                <td><button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button></td>
+                <td style="display: flex; gap: 6px;">
+                    <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editClient(${idx})">Изменить</button>
+                    <button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button>
+                </td>
             </tr>
         `).join('');
     }
 
+    function editClient(idx) {
+        const c = clients[idx];
+        document.getElementById('editClientId').value = c.id;
+        document.getElementById('newClientName').value = c.name;
+        document.getElementById('newClientCode').value = c.code;
+        document.getElementById('newClientDiscount').value = c.discount;
+        document.getElementById('newClientDelay').value = c.delayDays;
+        document.getElementById('saveClientBtn').textContent = 'Сохранить';
+    }
+
     function addClient() {
+        const editId = document.getElementById('editClientId').value;
         const name = document.getElementById('newClientName').value.trim();
         const code = document.getElementById('newClientCode').value.trim();
         const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
@@ -646,12 +661,25 @@
             alert('Укажите название клиента и код доступа!');
             return;
         }
-        clients.push({ id: Date.now(), name, code, discount, delayDays });
+
+        if (editId) {
+            const idx = clients.findIndex(c => String(c.id) === String(editId));
+            if (idx >= 0) {
+                clients[idx] = { id: clients[idx].id, name, code, discount, delayDays };
+            }
+        } else {
+            clients.push({ id: Date.now(), name, code, discount, delayDays });
+        }
+
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
+        
+        document.getElementById('editClientId').value = '';
         document.getElementById('newClientName').value = '';
         document.getElementById('newClientCode').value = '';
+        document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
+
 
     function deleteClient(idx) {
         clients.splice(idx, 1);
