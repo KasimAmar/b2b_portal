@@ -508,10 +508,41 @@
         <button type="button" class="btn" style="width: 100%;" onclick="closeNoticeModal()">Понятно</button>
     </div>
 </div>
+    <!-- Модальное окно подтверждения (вместо confirm) -->
+<div id="confirmModal" class="modal" style="z-index: 310;">
+    <div class="modal-content" style="max-width: 440px; text-align: center; padding: 28px 24px;">
+        <div id="confirmIcon" style="font-size: 36px; margin-bottom: 10px;">❓</div>
+        <h3 id="confirmTitle" style="margin-bottom: 8px; font-size: 18px;">Подтвердите действие</h3>
+        <p id="confirmText" style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;"></p>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeConfirmModal(false)">Отмена</button>
+            <button type="button" id="confirmOkBtn" class="btn" style="flex: 1;" onclick="closeConfirmModal(true)">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно ввода пароля (вместо prompt) -->
+<div id="promptModal" class="modal" style="z-index: 320;">
+    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 28px 24px;">
+        <div style="font-size: 36px; margin-bottom: 10px;">🔒</div>
+        <h3 id="promptTitle" style="margin-bottom: 8px; font-size: 18px;">Вход для поставщика</h3>
+        <p id="promptText" style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 16px;"></p>
+        <div class="form-group" style="margin-bottom: 20px;">
+            <input type="password" id="promptInput" placeholder="Введите пароль" style="text-align: center; font-size: 16px;" 
+                onkeydown="if(event.key==='Enter') closePromptModal(true)">
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closePromptModal(false)">Отмена</button>
+            <button type="button" class="btn" style="flex: 1;" onclick="closePromptModal(true)">Войти</button>
+        </div>
+    </div>
+</div>
+
     
 <script>
-        const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
-        function showNotice(text, title = 'Внимание', icon = '⚠️') {
+            const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
+
+    function showNotice(text, title = 'Внимание', icon = '⚠️') {
         document.getElementById('noticeTitle').textContent = title;
         document.getElementById('noticeText').textContent = text;
         document.getElementById('noticeIcon').textContent = icon;
@@ -521,7 +552,47 @@
     function closeNoticeModal() {
         document.getElementById('noticeModal').style.display = 'none';
     }
-    
+
+    let confirmResolver = null;
+    function showConfirm(text, title = 'Подтвердите действие', icon = '❓', okText = 'Подтвердить', isDanger = false) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmText').textContent = text;
+        document.getElementById('confirmIcon').textContent = icon;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okText;
+        okBtn.className = isDanger ? 'btn btn-danger' : 'btn';
+        document.getElementById('confirmModal').style.display = 'flex';
+        return new Promise(resolve => { confirmResolver = resolve; });
+    }
+
+    function closeConfirmModal(result) {
+        document.getElementById('confirmModal').style.display = 'none';
+        if (confirmResolver) {
+            confirmResolver(result);
+            confirmResolver = null;
+        }
+    }
+
+    let promptResolver = null;
+    function showPrompt(text, title = 'Вход для поставщика') {
+        document.getElementById('promptTitle').textContent = title;
+        document.getElementById('promptText').textContent = text;
+        const inp = document.getElementById('promptInput');
+        inp.value = '';
+        document.getElementById('promptModal').style.display = 'flex';
+        setTimeout(() => inp.focus(), 50);
+        return new Promise(resolve => { promptResolver = resolve; });
+    }
+
+    function closePromptModal(isSubmit) {
+        const val = document.getElementById('promptInput').value;
+        document.getElementById('promptModal').style.display = 'none';
+        if (promptResolver) {
+            promptResolver(isSubmit ? val : null);
+            promptResolver = null;
+        }
+    }
+
     const DEFAULT_SETTINGS = {
         companyName: "Название компании",
         phone: "",
@@ -535,7 +606,7 @@
         { id: 1, name: "Клиент 1", requisites: "", code: "1001", discount: 0, delayDays: 0 }
     ];
 
-     const DEFAULT_PRODUCTS = [
+    const DEFAULT_PRODUCTS = [
         { sku: "БЛ-1050", name: "Болт с шестигранной головкой М10х50 оц. (уп. 100 шт)", category: "Крепеж", price: 24.50, stock: 450, weight: 2.8 },
         { sku: "БЛ-1260", name: "Болт с шестигранной головкой М12х60 оц. (уп. 50 шт)", category: "Крепеж", price: 19.80, stock: 310, weight: 2.4 },
         { sku: "ГК-1000", name: "Гайка шестигранная М10 DIN 934 оц. (уп. 200 шт)", category: "Крепеж", price: 14.20, stock: 800, weight: 2.1 },
@@ -553,20 +624,18 @@
         { sku: "ПР-1000", name: "Перчатки рабочие ХБ с ПВХ точкой (уп. 10 пар)", category: "СИЗ", price: 8.90, stock: 500, weight: 0.6 }
     ];
 
-        let settings = JSON.parse(localStorage.getItem('b2b_settings')) || DEFAULT_SETTINGS;
+    let settings = JSON.parse(localStorage.getItem('b2b_settings')) || DEFAULT_SETTINGS;
     let clients = JSON.parse(localStorage.getItem('b2b_clients')) || DEFAULT_CLIENTS;
     let products = JSON.parse(localStorage.getItem('b2b_products')) || DEFAULT_PRODUCTS;
     let currentClient = null;
     let cart = {};
     let rawExcelRows = [];
-
     let orders = JSON.parse(localStorage.getItem('b2b_orders')) || [];
 
     function getAvailableStock(sku) {
         const prod = products.find(p => p.sku === sku);
         if (!prod) return 0;
         const now = Date.now();
-        // Суммируем количество этого товара во всех активных (не просроченных) резервах
         const reservedQty = orders
             .filter(o => o.status === 'reserved' && o.expiresAt > now)
             .reduce((sum, o) => {
@@ -575,9 +644,7 @@
             }, 0);
         return Math.max(0, prod.stock - reservedQty);
     }
-
-
-       function init() {
+    function init() {
         applySettingsToUI();
         renderClientsTable();
         renderOrdersTable();
@@ -587,20 +654,19 @@
 
     async function fetchNbrbRate(manualAlert) {
         try {
-                        const host = ['api', 'nbrb', 'by'].join('.');
+            const host = ['api', 'nbrb', 'by'].join('.');
             const path = ['exrates', 'rates', 'EUR?parammode=2'].join('/');
             const resp = await fetch('https://' + host + '/' + path);
-
             const data = await resp.json();
             if (data && data.Cur_OfficialRate) {
                 settings.eurRate = data.Cur_OfficialRate;
                 localStorage.setItem('b2b_settings', JSON.stringify(settings));
                 applySettingsToUI();
                 if (currentClient) { renderCatalog(); updateCart(); }
-                if (manualAlert) alert(`Курс НБРБ обновлен: 1 EUR = ${settings.eurRate} BYN (с учетом +${settings.rateMarkup}%: ${(settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(4)} BYN)`);
+                if (manualAlert) showNotice(`Курс НБРБ обновлен: 1 EUR = ${settings.eurRate} BYN (с учетом +${settings.rateMarkup}%: ${(settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(4)} BYN)`, 'Курс обновлен', '💱');
             }
         } catch (e) {
-            if (manualAlert) alert('Не удалось получить курс с сайта НБРБ. Проверьте интернет или введите курс вручную.');
+            if (manualAlert) showNotice('Не удалось получить курс с сайта НБРБ. Проверьте интернет или введите курс вручную.', 'Ошибка сети', '🌐');
         }
     }
 
@@ -622,20 +688,18 @@
         document.getElementById('adminMinOrder').value = settings.minOrder;
         document.getElementById('adminEurRate').value = settings.eurRate || 3.50;
         document.getElementById('adminRateMarkup').value = settings.rateMarkup ?? 3;
-          const resInput = document.getElementById('adminReserveHours');
+        const resInput = document.getElementById('adminReserveHours');
         if (resInput) resInput.value = settings.reserveHours ?? 48;
-
     }
 
+    let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
 
-        let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
-
-        function switchMode(mode) {
+    async function switchMode(mode) {
         if (mode === 'admin' && !isAdminAuth) {
-            const pass = prompt('Введите пароль администратора для доступа к настройкам:');
+            const pass = await showPrompt('Введите пароль администратора для доступа к настройкам:');
             if (pass !== 'zxcv') {
-                if (pass !== null) alert('Неверный пароль!');
-                return; // Остаемся в кабинете покупателя
+                if (pass !== null) showNotice('Неверный пароль администратора!', 'Ошибка доступа', '🔒');
+                return;
             }
             isAdminAuth = true;
             sessionStorage.setItem('b2b_admin_auth', 'true');
@@ -656,13 +720,11 @@
         }
     }
 
-
-
     function loginBuyer() {
         const code = document.getElementById('accessCodeInput').value.trim();
         const found = clients.find(c => c.code === code);
         if (!found) {
-            alert('Неверный код доступа! Попробуйте 1111 или 2222.');
+            showNotice('Неверный код доступа! Проверьте правильность ввода.', 'Ошибка входа', '🔑');
             return;
         }
         currentClient = found;
@@ -699,23 +761,21 @@
             cats.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-        function getClientPrice(basePriceEur) {
+    function getClientPrice(basePriceEur) {
         const discount = currentClient ? currentClient.discount : 0;
         const rate = (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100);
         const priceByn = basePriceEur * rate;
         return +(priceByn * (1 - discount / 100)).toFixed(2);
     }
 
-
-                  let currentPage = 1;
+    let currentPage = 1;
     const ITEMS_PER_PAGE = 20;
 
-        function changePage(page) {
+    function changePage(page) {
         currentPage = page;
         renderCatalog(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
 
     function renderCatalog(resetPage = false) {
         if (resetPage) currentPage = 1;
@@ -726,7 +786,7 @@
         const sortMode = document.getElementById('priceSort').value;
         const tbody = document.getElementById('catalogTableBody');
 
-                let filtered = products.filter(p => {
+        let filtered = products.filter(p => {
             const matchText = p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search);
             const matchCat = !cat || p.category === cat;
             const avail = getAvailableStock(p.sku);
@@ -737,14 +797,12 @@
             return matchText && matchCat && matchStock;
         });
 
-
         if (sortMode === 'asc') {
             filtered.sort((a, b) => a.price - b.price);
         } else if (sortMode === 'desc') {
             filtered.sort((a, b) => b.price - a.price);
         }
 
-        // Расчет пагинации
         const totalItems = filtered.length;
         const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
         if (currentPage > totalPages) currentPage = totalPages;
@@ -752,7 +810,7 @@
         const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
         const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
-                tbody.innerHTML = paginatedItems.map(p => {
+        tbody.innerHTML = paginatedItems.map(p => {
             const personalPrice = getClientPrice(p.price);
             const qty = cart[p.sku] || '';
             const u = p.unit || 'шт.';
@@ -780,8 +838,6 @@
             `;
         }).join('');
 
-
-        // Отрисовка кнопок пагинации
         const pagContainer = document.getElementById('paginationControls');
         if (pagContainer) {
             if (totalItems === 0) {
@@ -802,8 +858,7 @@
             }
         }
     }
-
-              function setCartQty(sku, val) {
+    function setCartQty(sku, val) {
         let qty = parseInt(val) || 0;
         const prod = products.find(p => p.sku === sku);
         const avail = getAvailableStock(sku);
@@ -827,7 +882,7 @@
         updateCart();
     }
 
-           function removeCartItem(sku) {
+    function removeCartItem(sku) {
         delete cart[sku];
         renderCatalog();
         updateCart();
@@ -901,8 +956,7 @@
         }
     }
 
-
-       let currentOrderId = null;
+    let currentOrderId = null;
 
     function openOrderModal() {
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
@@ -931,7 +985,7 @@
             clientName: currentClient.name,
             items: orderItems,
             totalWithVat: totalWithVat,
-            status: 'reserved', // reserved | paid | cancelled
+            status: 'reserved',
             expiresAt: Date.now() + hours * 3600 * 1000
         };
 
@@ -948,19 +1002,18 @@
         `;
         document.getElementById('orderModal').style.display = 'flex';
         
-        // Очищаем корзину и обновляем остатки в каталоге (резерв уже списал доступное кол-во)
         cart = {};
         renderCatalog(false);
         updateCart();
         renderOrdersTable();
-         renderBuyerOrders();
+        renderBuyerOrders();
     }
-
 
     function closeOrderModal() {
         document.getElementById('orderModal').style.display = 'none';
     }
-       function sumToWordsByn(amount) {
+
+    function sumToWordsByn(amount) {
         const rub = Math.floor(amount);
         const kop = Math.round((amount - rub) * 100);
         const kopStr = String(kop).padStart(2, '0');
@@ -1013,13 +1066,12 @@
         return fullStr.charAt(0).toUpperCase() + fullStr.slice(1);
     }
 
-            function downloadOrderExcel(orderId = currentOrderId) {
+    function downloadOrderExcel(orderId = currentOrderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) {
-            alert('Заказ не найден!');
+            showNotice('Заказ не найден!', 'Ошибка', '⚠️');
             return;
         }
-
 
         const months = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
         const now = new Date();
@@ -1135,12 +1187,9 @@
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Счет");
         XLSX.writeFile(wb, `Schet_${order.invoiceNum}_${order.clientName.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
-                    closeOrderModal();
+        closeOrderModal();
     }
-      
-      
-
-            function saveSettings() {
+    function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
         settings.phone = document.getElementById('adminPhone').value;
         settings.minOrder = parseFloat(document.getElementById('adminMinOrder').value) || 0;
@@ -1149,10 +1198,8 @@
         settings.reserveHours = parseInt(document.getElementById('adminReserveHours').value) || 48;
         localStorage.setItem('b2b_settings', JSON.stringify(settings));
         applySettingsToUI();
-        alert('Настройки компании и курс валюты сохранены!');
+        showNotice('Настройки компании и курс валюты сохранены!', 'Сохранено', '✅');
     }
-
-
 
     function handleLogoUpload(e) {
         const file = e.target.files[0];
@@ -1166,7 +1213,7 @@
         reader.readAsDataURL(file);
     }
 
-        function renderClientsTable() {
+    function renderClientsTable() {
         const tbody = document.getElementById('clientsTableBody');
         tbody.innerHTML = clients.map((c, idx) => `
             <tr>
@@ -1182,7 +1229,7 @@
         `).join('');
     }
 
-        function editClient(idx) {
+    function editClient(idx) {
         const c = clients[idx];
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name;
@@ -1202,7 +1249,7 @@
         const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
 
         if (!name || !code) {
-            alert('Укажите название клиента и код доступа!');
+            showNotice('Укажите название клиента и код доступа!', 'Заполните поля', '⚠️');
             return;
         }
 
@@ -1225,9 +1272,10 @@
         document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
 
-
-
-    function deleteClient(idx) {
+    async function deleteClient(idx) {
+        const c = clients[idx];
+        const ok = await showConfirm(`Удалить клиента «${c.name}» из списка?`, 'Удаление клиента', '🗑️', 'Удалить', true);
+        if (!ok) return;
         clients.splice(idx, 1);
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
@@ -1244,7 +1292,7 @@
             rawExcelRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
             
             if (rawExcelRows.length < 2) {
-                alert('Файл пустой или не содержит данных!');
+                showNotice('Файл пустой или не содержит данных!', 'Ошибка чтения файла', '📄');
                 return;
             }
             showMappingUI(rawExcelRows);
@@ -1252,8 +1300,7 @@
         reader.readAsArrayBuffer(file);
     }
 
-        function showMappingUI(rows) {
-        // Ищем максимальное количество колонок среди первых 15 строк (пропуская шапку реквизитов)
+    function showMappingUI(rows) {
         let colCount = 0;
         let headerRowIdx = 0;
         for (let r = 0; r < Math.min(rows.length, 15); r++) {
@@ -1263,7 +1310,7 @@
             }
         }
 
-               const fields = [
+        const fields = [
             { key: 'sku', label: 'Артикул *' },
             { key: 'name', label: 'Наименование *' },
             { key: 'price', label: 'Базовая цена *' },
@@ -1273,13 +1320,11 @@
             { key: 'weight', label: 'Вес 1 шт (кг)' }
         ];
 
-
         let optionsHtml = '<option value="-1">-- Не использовать --</option>';
         for (let i = 0; i < colCount; i++) {
             const sample = rows[headerRowIdx][i] || `Колонка ${i + 1}`;
             optionsHtml += `<option value="${i}">Колонка ${i + 1} (${sample})</option>`;
         }
-
 
         document.getElementById('mappingSelectors').innerHTML = fields.map(f => `
             <div>
@@ -1298,8 +1343,7 @@
         document.getElementById('previewTable').innerHTML = previewHtml;
         document.getElementById('mappingArea').classList.remove('hidden');
     }
-
-        function applyImportedPrice() {
+    function applyImportedPrice() {
         const idxSku = parseInt(document.getElementById('map_sku').value);
         const idxName = parseInt(document.getElementById('map_name').value);
         const idxPrice = parseInt(document.getElementById('map_price').value);
@@ -1309,7 +1353,7 @@
         const idxWeight = parseInt(document.getElementById('map_weight').value);
 
         if (idxSku < 0 || idxName < 0 || idxPrice < 0) {
-            alert('Обязательно укажите колонки для Артикула, Наименования и Цены!');
+            showNotice('Обязательно укажите колонки для Артикула, Наименования и Цены!', 'Не выбраны колонки', '⚠️');
             return;
         }
 
@@ -1318,7 +1362,6 @@
             const r = rawExcelRows[i];
             if (!r[idxName] || r[idxPrice] === undefined) continue;
             
-            // Пропускаем строку заголовков таблицы, если в ней написано "Артикул" или "Наименование"
             const skuText = String(r[idxSku] || '').trim().toLowerCase();
             const nameText = String(r[idxName] || '').trim().toLowerCase();
             if (skuText === 'артикул' || nameText === 'наименование') continue;
@@ -1337,22 +1380,27 @@
             });
         }
 
-
         if (imported.length === 0) {
-            alert('Не удалось распознать товары. Проверьте, правильно ли выбрана колонка с ценой.');
+            showNotice('Не удалось распознать товары. Проверьте, правильно ли выбрана колонка с ценой.', 'Ошибка импорта', '⚠️');
             return;
         }
 
-                products = imported;
+        products = imported;
         localStorage.setItem('b2b_products', JSON.stringify(products));
         populateCategories();
         renderAdminProducts();
-        alert(`Успешно загружено товаров: ${imported.length} шт.! Переключитесь в Кабинет покупателя для проверки.`);
+        showNotice(`Успешно загружено товаров: ${imported.length} шт.! Переключитесь в Кабинет покупателя для проверки.`, 'Прайс загружен', '📊');
     }
 
-
-        function resetDemoData() {
-        if (!confirm('Сбросить все настройки, клиентов, заказы и загруженный прайс к исходным примерам?')) return;
+    async function resetDemoData() {
+        const ok = await showConfirm(
+            'Сбросить все настройки, клиентов, заказы и загруженный прайс к исходным примерам?',
+            'Полный сброс данных',
+            '⚠️',
+            'Сбросить всё',
+            true
+        );
+        if (!ok) return;
         localStorage.removeItem('b2b_settings');
         localStorage.removeItem('b2b_clients');
         localStorage.removeItem('b2b_products');
@@ -1361,19 +1409,24 @@
         location.reload();
     }
 
+    init();
 
-        init();
-
-        function clearPriceList() {
-        if (!confirm('Удалить все загруженные товары из каталога? Настройки и клиенты останутся.')) return;
+    async function clearPriceList() {
+        const ok = await showConfirm(
+            'Удалить все загруженные товары из каталога? Настройки и клиенты останутся.',
+            'Очистка прайс-листа',
+            '🗑️',
+            'Очистить',
+            true
+        );
+        if (!ok) return;
         products = [];
         localStorage.setItem('b2b_products', JSON.stringify(products));
         populateCategories();
         renderAdminProducts();
         if (currentClient) renderCatalog();
-        alert('Прайс-лист полностью очищен! Теперь каталог пуст.');
+        showNotice('Прайс-лист полностью очищен! Теперь каталог пуст.', 'Готово', '✅');
     }
-
 
     function addSingleProduct() {
         const sku = document.getElementById('singleSku').value.trim();
@@ -1383,7 +1436,7 @@
         const category = document.getElementById('singleCat').value.trim() || 'Общий каталог';
 
         if (!sku || !name || isNaN(price)) {
-            alert('Заполните Артикул, Наименование и Цену в EUR!');
+            showNotice('Заполните Артикул, Наименование и Цену в EUR!', 'Заполните поля', '⚠️');
             return;
         }
 
@@ -1396,25 +1449,25 @@
             products.unshift(item);
         }
 
-                localStorage.setItem('b2b_products', JSON.stringify(products));
+        localStorage.setItem('b2b_products', JSON.stringify(products));
         populateCategories();
         renderAdminProducts();
         if (currentClient) renderCatalog();
 
-
         document.getElementById('singleSku').value = '';
         document.getElementById('singleName').value = '';
         document.getElementById('singlePrice').value = '';
-        alert(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен в каталог!`);
+        showNotice(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен в каталог!`, 'Каталог обновлен', '✅');
     }
-        function renderAdminProducts() {
+
+    function renderAdminProducts() {
         const tbody = document.getElementById('adminProductsTableBody');
         if (!tbody) return;
         const search = (document.getElementById('adminProductSearch')?.value || '').toLowerCase();
         
         const filtered = products.filter(p => 
             p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search)
-        ).slice(0, 100); // Показываем первые 100 совпадений, чтобы таблица не тормозила
+        ).slice(0, 100);
 
         tbody.innerHTML = filtered.map(p => `
             <tr>
@@ -1441,8 +1494,15 @@
         document.getElementById('singleSku').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function deleteSingleProduct(sku) {
-        if (!confirm(`Удалить товар ${sku} из прайс-листа?`)) return;
+    async function deleteSingleProduct(sku) {
+        const ok = await showConfirm(
+            `Удалить товар ${sku} из прайс-листа?`,
+            'Удаление товара',
+            '🗑️',
+            'Удалить',
+            true
+        );
+        if (!ok) return;
         products = products.filter(p => p.sku !== sku);
         localStorage.setItem('b2b_products', JSON.stringify(products));
         populateCategories();
@@ -1451,7 +1511,7 @@
     }
 
     renderAdminProducts();
-function renderOrdersTable() {
+    function renderOrdersTable() {
         const tbody = document.getElementById('ordersTableBody');
         if (!tbody) return;
         const now = Date.now();
@@ -1501,12 +1561,17 @@ function renderOrdersTable() {
         }).join('');
     }
 
-    function confirmOrderPaid(orderId) {
+    async function confirmOrderPaid(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
-        if (!confirm(`Подтвердить оплату по счету № ${order.invoiceNum}? Товар будет окончательно списан со склада.`)) return;
+        const ok = await showConfirm(
+            `Подтвердить оплату по счету № ${order.invoiceNum}? Товар будет окончательно списан со склада.`,
+            'Подтверждение оплаты',
+            '💳',
+            'Подтвердить оплату'
+        );
+        if (!ok) return;
 
-        // Списываем товар с физического остатка на складе
         order.items.forEach(item => {
             const prod = products.find(p => p.sku === item.sku);
             if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
@@ -1565,17 +1630,23 @@ function renderOrdersTable() {
         }).join('');
     }
 
-        function cancelOrder(orderId) {
+    async function cancelOrder(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
-        if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
+        const ok = await showConfirm(
+            `Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`,
+            'Снятие резерва',
+            '🔄',
+            'Снять резерв',
+            true
+        );
+        if (!ok) return;
 
         order.status = 'cancelled';
         localStorage.setItem('b2b_orders', JSON.stringify(orders));
         renderOrdersTable();
         showNotice(`Резерв по счету № ${order.invoiceNum} снят, товары снова доступны для заказа.`, 'Резерв отменен', '🔄');
     }
-
 </script>
 </body>
 </html>
