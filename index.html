@@ -269,12 +269,21 @@
 
                     <div id="minOrderAlert" class="alert-box hidden"></div>
 
-                    <div class="cart-total">
-                        <div style="display: flex; justify-content: space-between;">
-                            <span>Итого:</span>
-                            <span id="cartTotalPrice">0.00 руб.</span>
+                                       <div class="cart-total" style="font-size: 14px; font-weight: 400;">
+                        <div class="cart-row">
+                            <span>Сумма без НДС:</span>
+                            <strong id="cartSubTotal">0.00</strong>
+                        </div>
+                        <div class="cart-row">
+                            <span>Сумма НДС (20%):</span>
+                            <strong id="cartVatSum">0.00</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);">
+                            <span>Итого с НДС:</span>
+                            <span id="cartTotalPrice" style="color: var(--primary);">0.00</span>
                         </div>
                     </div>
+
 
                     <button id="checkoutBtn" class="btn btn-success" style="width: 100%; margin-top: 16px;" onclick="openOrderModal()" disabled>
                         Оформить заказ
@@ -721,12 +730,17 @@
                 : '<div style="color: var(--text-muted); text-align: center; padding: 10px 0;">Корзина пока пуста</div>';
         }
 
-        const finalSum = +subtotal.toFixed(2);
+        const sumNoVat = +subtotal.toFixed(2);
+        const vatSum = +(sumNoVat * 0.20).toFixed(2);
+        const finalSumWithVat = +(sumNoVat + vatSum).toFixed(2);
 
         document.getElementById('cartItemsCount').textContent = itemsCount;
         document.getElementById('cartTotalQty').textContent = `${totalQty} шт.`;
         document.getElementById('cartTotalWeight').textContent = `${totalWeight.toFixed(1)} кг`;
-        document.getElementById('cartTotalPrice').innerHTML = `${finalSum.toFixed(2)}${BYN_ICON}`;
+        
+        document.getElementById('cartSubTotal').innerHTML = `${sumNoVat.toFixed(2)}${BYN_ICON}`;
+        document.getElementById('cartVatSum').innerHTML = `${vatSum.toFixed(2)}${BYN_ICON}`;
+        document.getElementById('cartTotalPrice').innerHTML = `${finalSumWithVat.toFixed(2)}${BYN_ICON}`;
 
         const alertBox = document.getElementById('minOrderAlert');
         const checkoutBtn = document.getElementById('checkoutBtn');
@@ -734,9 +748,9 @@
         if (itemsCount === 0) {
             alertBox.classList.add('hidden');
             checkoutBtn.disabled = true;
-        } else if (finalSum < settings.minOrder) {
-            const diff = (settings.minOrder - finalSum).toFixed(2);
-            alertBox.textContent = `Минимальная сумма заказа ${settings.minOrder} руб. Добавьте товаров еще на ${diff} руб.`;
+        } else if (finalSumWithVat < settings.minOrder) {
+            const diff = (settings.minOrder - finalSumWithVat).toFixed(2);
+            alertBox.innerHTML = `Минимальная сумма заказа ${settings.minOrder}${BYN_ICON}. Добавьте товаров еще на ${diff}${BYN_ICON}.`;
             alertBox.classList.remove('hidden');
             checkoutBtn.disabled = true;
         } else {
@@ -744,6 +758,7 @@
             checkoutBtn.disabled = false;
         }
     }
+
 
     function openOrderModal() {
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
