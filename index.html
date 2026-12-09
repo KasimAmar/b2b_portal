@@ -177,7 +177,7 @@
                     <div class="form-group">
                         <label>Условия оплаты</label>
                         <select id="paymentTerm" onchange="updateCart()">
-                            <option value="prepay">Предоплата 100% (доп. скидка -2%)</option>
+                           <option value="prepay">Предоплата 100%</option>
                             <option value="delay">Отсрочка платежа по договору</option>
                         </select>
                     </div>
@@ -585,7 +585,7 @@
         }
 
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
-        const finalSum = isPrepay ? +(subtotal * 0.98).toFixed(2) : +subtotal.toFixed(2);
+        const finalSum = +subtotal.toFixed(2);
 
         document.getElementById('cartItemsCount').textContent = itemsCount;
         document.getElementById('cartTotalQty').textContent = `${totalQty} шт.`;
@@ -612,7 +612,7 @@
     function openOrderModal() {
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
         const delivery = document.getElementById('deliveryTerm').value === 'pickup' ? 'Самовывоз' : 'Доставка поставщиком';
-        const payText = isPrepay ? 'Предоплата 100% (скидка -2%)' : `Отсрочка ${currentClient.delayDays} дн.`;
+       const payText = isPrepay ? 'Предоплата 100%' : `Отсрочка ${currentClient.delayDays} дн.`;
         
         document.getElementById('orderSummaryText').innerHTML = `
             <strong>Поставщик:</strong> ${settings.companyName}<br>
@@ -629,7 +629,7 @@
     }
     function downloadOrderExcel() {
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
-        const mult = isPrepay ? 0.98 : 1;
+        const mult = 1;
 
         const rows = [
             ["СПЕЦИФИКАЦИЯ ЗАКАЗА"],
