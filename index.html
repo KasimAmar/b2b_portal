@@ -911,10 +911,7 @@
             { wch: 16 }  // Всего с НДС
         ];
 
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Счет");
-        XLSX.writeFile(wb, `Schet_${invoiceNum}_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
-    }
+       
             // Объединение ячеек для заголовка счета, покупателя и сумм прописью
         ws['!merges'] = [
             { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } }, // СЧЕТ № ...
@@ -967,7 +964,10 @@
                 }
             }
         }
-
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Счет");
+        XLSX.writeFile(wb, `Schet_${invoiceNum}_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
+    }
 
 
         function saveSettings() {
