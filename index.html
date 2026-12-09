@@ -41,7 +41,8 @@
             font-weight: 600; background: transparent; color: var(--text-muted);
         }
         .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+        .container { max-width: 1760px; width: 100%; margin: 20px auto; padding: 0 24px; }
+
         .card { background: var(--card); border-radius: 8px; padding: 20px; border: 1px solid var(--border); margin-bottom: 20px; }
         h2, h3 { margin-top: 0; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -78,7 +79,8 @@
 
         .badge-green { background: #d1fae5; color: #065f46; }
         .badge-yellow { background: #fef3c7; color: #92400e; }
-        .buyer-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+       .buyer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 20px; align-items: start; }
+
         .cart-panel { position: sticky; top: 80px; }
         .cart-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
         .cart-total { font-size: 18px; font-weight: 700; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
