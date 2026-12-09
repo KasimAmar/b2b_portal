@@ -64,7 +64,11 @@
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
         th { background: #f9fafb; font-weight: 600; color: var(--text-muted); }
         .qty-input { width: 80px; text-align: center; padding: 6px; }
-        .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+                .badge {
+            padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+            display: inline-block; white-space: nowrap; text-align: center;
+        }
+
         .badge-green { background: #d1fae5; color: #065f46; }
         .badge-yellow { background: #fef3c7; color: #92400e; }
         .buyer-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
@@ -484,7 +488,7 @@
     }
 
 
-    function renderCatalog() {
+       function renderCatalog() {
         const search = document.getElementById('searchInput').value.toLowerCase();
         const cat = document.getElementById('categoryFilter').value;
         const tbody = document.getElementById('catalogTableBody');
@@ -498,17 +502,21 @@
         tbody.innerHTML = filtered.map(p => {
             const personalPrice = getClientPrice(p.price);
             const qty = cart[p.sku] || '';
-            const stockBadge = p.stock > 50 
-                ? `<span class="badge badge-green">${p.stock} шт.</span>` 
-                : `<span class="badge badge-yellow">Мало (${p.stock})</span>`;
+            const u = p.unit || 'шт.';
+            
+            let stockBadge = `<span class="badge badge-green">${p.stock} ${u}</span>`;
+            if (p.stock === 0) {
+                stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
+            } else if (p.stock <= 10) {
+                stockBadge = `<span class="badge badge-yellow">Мало (${p.stock} ${u})</span>`;
+            }
 
             return `
                 <tr>
                     <td><strong>${p.sku}</strong></td>
                     <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
-                    <td>${stockBadge}</td>
+                    <td style="text-align: center;">${stockBadge}</td>
                     <td style="color: var(--text-muted); text-decoration: line-through;">${(p.price * settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(2)}</td>
-
                     <td style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)} руб.</td>
                     <td>
                         <input type="number" class="qty-input" min="0" max="${p.stock}" value="${qty}" 
@@ -518,6 +526,7 @@
             `;
         }).join('');
     }
+
 
     function setCartQty(sku, val) {
         const qty = parseInt(val) || 0;
@@ -736,14 +745,16 @@
             }
         }
 
-        const fields = [
+               const fields = [
             { key: 'sku', label: 'Артикул *' },
             { key: 'name', label: 'Наименование *' },
             { key: 'price', label: 'Базовая цена *' },
-            { key: 'stock', label: 'Остаток (шт)' },
+            { key: 'stock', label: 'Остаток' },
+            { key: 'unit', label: 'Ед. изм. (шт, компл)' },
             { key: 'category', label: 'Категория' },
             { key: 'weight', label: 'Вес 1 шт (кг)' }
         ];
+
 
         let optionsHtml = '<option value="-1">-- Не использовать --</option>';
         for (let i = 0; i < colCount; i++) {
@@ -770,11 +781,12 @@
         document.getElementById('mappingArea').classList.remove('hidden');
     }
 
-    function applyImportedPrice() {
+        function applyImportedPrice() {
         const idxSku = parseInt(document.getElementById('map_sku').value);
         const idxName = parseInt(document.getElementById('map_name').value);
         const idxPrice = parseInt(document.getElementById('map_price').value);
         const idxStock = parseInt(document.getElementById('map_stock').value);
+        const idxUnit = parseInt(document.getElementById('map_unit').value);
         const idxCat = parseInt(document.getElementById('map_category').value);
         const idxWeight = parseInt(document.getElementById('map_weight').value);
 
@@ -783,7 +795,7 @@
             return;
         }
 
-               const imported = [];
+        const imported = [];
         for (let i = 1; i < rawExcelRows.length; i++) {
             const r = rawExcelRows[i];
             if (!r[idxName] || r[idxPrice] === undefined) continue;
@@ -796,17 +808,17 @@
             const cleanPrice = parseFloat(String(r[idxPrice]).replace(/[^\d.,]/g, '').replace(',', '.'));
             if (isNaN(cleanPrice)) continue;
 
-
             imported.push({
                 sku: String(r[idxSku] || `ART-${i}`),
                 name: String(r[idxName]),
                 price: cleanPrice,
-               stock: idxStock >= 0 ? (parseInt(r[idxStock]) || 0) : 0,
-
+                stock: idxStock >= 0 ? (parseInt(r[idxStock]) || 0) : 0,
+                unit: idxUnit >= 0 ? String(r[idxUnit] || 'шт.').trim() : 'шт.',
                 category: idxCat >= 0 ? String(r[idxCat] || 'Общий каталог') : 'Общий каталог',
                 weight: idxWeight >= 0 ? (parseFloat(String(r[idxWeight]).replace(',', '.')) || 0) : 0
             });
         }
+
 
         if (imported.length === 0) {
             alert('Не удалось распознать товары. Проверьте, правильно ли выбрана колонка с ценой.');
