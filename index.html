@@ -89,6 +89,79 @@
         }
         .modal-content { background: white; padding: 24px; border-radius: 8px; max-width: 700px; width: 95%; max-height: 90vh; overflow-y: auto; }
         .hidden { display: none !important; }
+                /* ================= АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ И ПЛАНШЕТОВ ================= */
+        @media (max-width: 900px) {
+            .buyer-layout {
+                grid-template-columns: 1fr; /* Корзина встает под каталогом, а не сбоку */
+            }
+            .cart-panel {
+                position: static; /* Убираем залипание, чтобы не перекрывать экран */
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px;
+                text-align: center;
+            }
+            .brand {
+                flex-direction: column;
+                gap: 4px;
+                font-size: 16px;
+            }
+            .mode-switch {
+                width: 100%;
+            }
+            .mode-btn {
+                flex: 1;
+                padding: 8px 6px;
+                font-size: 13px;
+            }
+            .container {
+                margin: 12px auto;
+                padding: 0 10px;
+            }
+            .card {
+                padding: 14px;
+                margin-bottom: 14px;
+            }
+            /* Поля в админке выстраиваются в одну удобную колонку */
+            .grid-2, .grid-3, #adminView [style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+            /* Верхняя плашка клиента в каталоге */
+            #catalogBox > .card:first-child {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 10px;
+            }
+            #catalogBox > .card:first-child .btn {
+                width: 100%;
+            }
+            /* Компактная таблица каталога для пальцев */
+            th, td {
+                padding: 8px 6px;
+                font-size: 13px;
+            }
+            .qty-input {
+                width: 64px;
+                padding: 8px 4px;
+                font-size: 16px; /* Запрещает iPhone автоматически приближать экран при нажатии */
+            }
+            /* Кнопки в модальном окне заказа на всю ширину */
+            .modal-content {
+                padding: 16px;
+            }
+            .modal-content > div:last-child {
+                flex-direction: column;
+            }
+            .modal-content .btn {
+                width: 100%;
+            }
+        }
+
     </style>
 </head>
 <body>
