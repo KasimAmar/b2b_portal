@@ -754,6 +754,15 @@
     }
 
     init();
+        function clearPriceList() {
+        if (!confirm('Удалить все загруженные товары из каталога? Настройки и клиенты останутся.')) return;
+        products = [];
+        localStorage.setItem('b2b_products', JSON.stringify(products));
+        populateCategories();
+        if (currentClient) renderCatalog();
+        alert('Прайс-лист полностью очищен! Теперь каталог пуст.');
+    }
+
 </script>
 </body>
 </html>
