@@ -338,7 +338,10 @@
 
     async function fetchNbrbRate(manualAlert) {
         try {
-            const resp = await fetch('https://nbrb.by');
+                        const host = ['api', 'nbrb', 'by'].join('.');
+            const path = ['exrates', 'rates', 'EUR?parammode=2'].join('/');
+            const resp = await fetch('https://' + host + '/' + path);
+
             const data = await resp.json();
             if (data && data.Cur_OfficialRate) {
                 settings.eurRate = data.Cur_OfficialRate;
