@@ -649,8 +649,18 @@
         }).join('');
     }
 
-    function setCartQty(sku, val) {
-        const qty = parseInt(val) || 0;
+        function setCartQty(sku, val) {
+        let qty = parseInt(val) || 0;
+        const prod = products.find(p => p.sku === sku);
+        
+        if (prod && qty > prod.stock) {
+            alert(`На складе доступно только ${prod.stock} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество скорректировано.`);
+            qty = prod.stock;
+            // Обновляем цифру прямо в поле ввода на экране
+            const inputEl = document.querySelector(`input[onchange="setCartQty('${sku}', this.value)"]`);
+            if (inputEl) inputEl.value = qty > 0 ? qty : '';
+        }
+
         if (qty <= 0) {
             delete cart[sku];
         } else {
@@ -658,6 +668,7 @@
         }
         updateCart();
     }
+
 
         function updateCart() {
         let itemsCount = 0;
