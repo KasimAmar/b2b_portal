@@ -454,9 +454,30 @@
         </div>
     </div>
 </div>
+    <!-- Модальное окно уведомлений (в стиле сайта) -->
+<div id="noticeModal" class="modal" style="z-index: 300;">
+    <div class="modal-content" style="max-width: 440px; text-align: center; padding: 28px 24px;">
+        <div id="noticeIcon" style="font-size: 36px; margin-bottom: 10px;">⚠️</div>
+        <h3 id="noticeTitle" style="margin-bottom: 8px; font-size: 18px;">Внимание</h3>
+        <p id="noticeText" style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;"></p>
+        <button type="button" class="btn" style="width: 100%;" onclick="closeNoticeModal()">Понятно</button>
+    </div>
+</div>
+
 <script>
         const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
-            const DEFAULT_SETTINGS = {
+        function showNotice(text, title = 'Внимание', icon = '⚠️') {
+        document.getElementById('noticeTitle').textContent = title;
+        document.getElementById('noticeText').textContent = text;
+        document.getElementById('noticeIcon').textContent = icon;
+        document.getElementById('noticeModal').style.display = 'flex';
+    }
+
+    function closeNoticeModal() {
+        document.getElementById('noticeModal').style.display = 'none';
+    }
+    
+    const DEFAULT_SETTINGS = {
         companyName: "Название компании",
         phone: "",
         minOrder: 0,
@@ -707,14 +728,17 @@
         }
     }
 
-        function setCartQty(sku, val) {
+           function setCartQty(sku, val) {
         let qty = parseInt(val) || 0;
         const prod = products.find(p => p.sku === sku);
         
         if (prod && qty > prod.stock) {
-            alert(`На складе доступно только ${prod.stock} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество скорректировано.`);
+            showNotice(
+                `На складе доступно только ${prod.stock} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество в заказе автоматически скорректировано.`,
+                'Ограничение по остатку',
+                '📦'
+            );
             qty = prod.stock;
-            // Обновляем цифру прямо в поле ввода на экране
             const inputEl = document.querySelector(`input[onchange="setCartQty('${sku}', this.value)"]`);
             if (inputEl) inputEl.value = qty > 0 ? qty : '';
         }
@@ -726,8 +750,6 @@
         }
         updateCart();
     }
-
-
            function removeCartItem(sku) {
         delete cart[sku];
         renderCatalog();
