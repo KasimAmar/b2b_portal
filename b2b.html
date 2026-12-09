@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2B Портал оптовых заказов</title>
+    <script src="https://sheetjs.com"></script>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-hover: #1d4ed8;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #059669;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+        header {
+            background: var(--card); border-bottom: 1px solid var(--border);
+            padding: 12px 24px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+        .brand img { height: 36px; width: auto; border-radius: 4px; display: none; }
+        .mode-switch { display: flex; gap: 8px; background: var(--bg); padding: 4px; border-radius: 8px; }
+        .mode-btn {
+            border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+            font-weight: 600; background: transparent; color: var(--text-muted);
+        }
+        .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+        .card { background: var(--card); border-radius: 8px; padding: 20px; border: 1px solid var(--border); margin-bottom: 20px; }
+        h2, h3 { margin-top: 0; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-muted); }
+        input, select {
+            width: 100%; padding: 8px 12px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 14px;
+        }
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 10px 18px;
+            border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: var(--danger); }
+        .btn-success { background: var(--success); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th { background: #f9fafb; font-weight: 600; color: var(--text-muted); }
+        .qty-input { width: 80px; text-align: center; padding: 6px; }
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-yellow { background: #fef3c7; color: #92400e; }
+        .buyer-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+        .cart-panel { position: sticky; top: 80px; }
+        .cart-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .cart-total { font-size: 18px; font-weight: 700; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+        .alert-box { background: #fef2f2; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 13px; margin: 12px 0; }
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            align-items: center; justify-content: center; z-index: 200;
+        }
+        .modal-content { background: white; padding: 24px; border-radius: 8px; max-width: 700px; width: 95%; max-height: 90vh; overflow-y: auto; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <img id="headerLogo" src="" alt="Лого">
+        <span id="headerCompanyName">ООО «ТехноОпт Трейд»</span>
+        <span id="headerPhone" style="font-size: 13px; font-weight: 400; color: var(--text-muted);"></span>
+    </div>
+    <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeBuyer" onclick="switchMode('buyer')">Кабинет Покупателя</button>
+        <button class="mode-btn" id="btnModeAdmin" onclick="switchMode('admin')">Кабинет Поставщика (Админ)</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ================= РЕЖИМ ПОКУПАТЕЛЯ ================= -->
+    <div id="buyerView">
+        <div id="loginBox" class="card" style="max-width: 420px; margin: 40px auto; text-align: center;">
+            <h3>Вход для оптовых клиентов</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">Введите персональный код доступа для отображения ваших индивидуальных цен.</p>
+            <div class="form-group">
+                <input type="text" id="accessCodeInput" placeholder="Например: 1111 или 2222" style="text-align: center; font-size: 16px;">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="loginBuyer()">Войти в прайс-лист</button>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+                Демо-коды: <b>1111</b> (скидка 10%) или <b>2222</b> (скидка 5%)
+            </p>
+        </div>
+
+        <div id="catalogBox" class="hidden">
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;">
+                <div>
+                    Вы вошли как: <strong id="clientNameDisplay"></strong> 
+                    <span class="badge badge-green" id="clientDiscountDisplay"></span>
+                </div>
+                <button class="btn btn-outline" onclick="logoutBuyer()">Сменить клиента</button>
+            </div>
+
+            <div class="buyer-layout">
+                <div class="card">
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog()">
+                        <select id="categoryFilter" style="max-width: 220px;" onchange="renderCatalog()">
+                            <option value="">Все категории</option>
+                        </select>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Артикул</th>
+                                    <th>Наименование</th>
+                                    <th>Остаток</th>
+                                    <th>Базовая цена</th>
+                                    <th>Ваша цена</th>
+                                    <th>Заказ (шт.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catalogTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card cart-panel">
+                    <h3>Ваш заказ</h3>
+                    <div class="cart-row"><span>Позиций в заказе:</span> <strong id="cartItemsCount">0</strong></div>
+                    <div class="cart-row"><span>Всего единиц:</span> <strong id="cartTotalQty">0 шт.</strong></div>
+                    <div class="cart-row"><span>Общий вес:</span> <strong id="cartTotalWeight">0 кг</strong></div>
+                    
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 12px 0;">
+                    
+                    <div class="form-group">
+                        <label>Условия оплаты</label>
+                        <select id="paymentTerm" onchange="updateCart()">
+                            <option value="prepay">Предоплата 100% (доп. скидка -2%)</option>
+                            <option value="delay">Отсрочка платежа по договору</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Способ получения</label>
+                        <select id="deliveryTerm" onchange="updateCart()">
+                            <option value="pickup">Самовывоз со склада</option>
+                            <option value="delivery">Доставка транспортом поставщика</option>
+                        </select>
+                    </div>
+
+                    <div id="minOrderAlert" class="alert-box hidden"></div>
+
+                    <div class="cart-total">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Итого:</span>
+                            <span id="cartTotalPrice">0.00 руб.</span>
+                        </div>
+                    </div>
+
+                    <button id="checkoutBtn" class="btn btn-success" style="width: 100%; margin-top: 16px;" onclick="openOrderModal()" disabled>
+                        Оформить заказ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
+    <div id="adminView" class="hidden">
+        <div class="card">
+            <h3>1. Настройки компании и брендирование</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Название вашей компании</label>
+                    <input type="text" id="adminCompanyName">
+                </div>
+                <div class="form-group">
+                    <label>Телефон отдела продаж</label>
+                    <input type="text" id="adminPhone">
+                </div>
+                <div class="form-group">
+                    <label>Минимальная сумма оптового заказа (руб.)</label>
+                    <input type="number" id="adminMinOrder">
+                </div>
+                <div class="form-group">
+                    <label>Логотип компании (PNG/JPG)</label>
+                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)">
+                </div>
+            </div>
+            <button class="btn" onclick="saveSettings()">Сохранить настройки</button>
+        </div>
+
+        <div class="card">
+            <h3>2. Импорт прайс-листа из Excel / CSV</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -6px;">
+                Загрузите любой файл .xlsx или .csv и укажите, в каких колонках находятся данные.
+            </p>
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)">
+            
+            <div id="mappingArea" class="hidden" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                <label style="margin-bottom: 8px;">Укажите соответствие колонок:</label>
+                <div id="mappingSelectors" class="grid-3" style="margin-bottom: 16px;"></div>
+                <div style="overflow-x: auto; margin-bottom: 16px; max-height: 200px;">
+                    <table id="previewTable"></table>
+                </div>
+                <button class="btn btn-success" onclick="applyImportedPrice()">Загрузить прайс в каталог</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>3. Оптовые клиенты и уровни скидок</h3>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+                <div>
+                    <label>Название организации</label>
+                    <input type="text" id="newClientName" placeholder="ООО «Вектор»">
+                </div>
+                <div>
+                    <label>Код доступа</label>
+                    <input type="text" id="newClientCode" placeholder="3333">
+                </div>
+                <div>
+                    <label>Скидка (%)</label>
+                    <input type="number" id="newClientDiscount" value="7">
+                </div>
+                <div>
+                    <label>Отсрочка (дней)</label>
+                    <input type="number" id="newClientDelay" value="14">
+                </div>
+                <button class="btn" onclick="addClient()">Добавить</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Клиент</th>
+                        <th>Код доступа</th>
+                        <th>Персональная скидка</th>
+                        <th>Отсрочка по договору</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div style="text-align: right;">
+            <button class="btn btn-outline" style="color: var(--danger);" onclick="resetDemoData()">
+                Сбросить все данные к заводским демо-настройкам
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Модальное окно оформления заказа -->
+<div id="orderModal" class="modal">
+    <div class="modal-content">
+        <h3>Заказ сформирован!</h3>
+        <div id="orderSummaryText" style="font-size: 14px; line-height: 1.6; margin-bottom: 20px;"></div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-success" onclick="downloadOrderExcel()">Скачать спецификацию в Excel (.xlsx)</button>
+            <button class="btn btn-outline" onclick="closeOrderModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+<script>
+    const DEFAULT_SETTINGS = {
+        companyName: "ООО «ТехноОпт Трейд»",
+        phone: "+375 (29) 123-45-67",
+        minOrder: 500,
+        logo: ""
+    };
+
+    const DEFAULT_CLIENTS = [
+        { id: 1, name: "ООО «СтройМаркет Плюс»", code: "1111", discount: 10, delayDays: 14 },
+        { id: 2, name: "ИП Иванов А.В.", code: "2222", discount: 5, delayDays: 0 }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+        { sku: "БЛ-1050", name: "Болт с шестигранной головкой М10х50 оц. (уп. 100 шт)", category: "Крепеж", price: 24.50, stock: 450, weight: 2.8 },
+        { sku: "БЛ-1260", name: "Болт с шестигранной головкой М12х60 оц. (уп. 50 шт)", category: "Крепеж", price: 19.80, stock: 310, weight: 2.4 },
+        { sku: "ГК-1000", name: "Гайка шестигранная М10 DIN 934 оц. (уп. 200 шт)", category: "Крепеж", price: 14.20, stock: 800, weight: 2.1 },
+        { sku: "ШБ-1000", name: "Шайба плоская М10 DIN 125 оц. (уп. 500 шт)", category: "Крепеж", price: 11.00, stock: 620, weight: 1.9 },
+        { sku: "СМ-4275", name: "Саморез по дереву 4.2х75 фосфатированный (уп. 500 шт)", category: "Саморезы", price: 16.40, stock: 1200, weight: 2.5 },
+        { sku: "СМ-3535", name: "Саморез по металлу 3.5х35 (уп. 1000 шт)", category: "Саморезы", price: 18.90, stock: 950, weight: 2.2 },
+        { sku: "АН-1010", name: "Анкер клиновой 10х100 с гайкой (уп. 50 шт)", category: "Анкера", price: 38.00, stock: 140, weight: 3.1 },
+        { sku: "ДБ-0860", name: "Дюбель-гвоздь 8х60 потайной бортик (уп. 100 шт)", category: "Дюбели", price: 8.50, stock: 1500, weight: 0.9 },
+        { sku: "КР-1252", name: "Круг отрезной по металлу 125х1.2х22 мм Луга", category: "Расходники", price: 1.45, stock: 2400, weight: 0.08 },
+        { sku: "КР-2302", name: "Круг отрезной по металлу 230х2.0х22 мм Луга", category: "Расходники", price: 3.80, stock: 890, weight: 0.25 },
+        { sku: "БР-0611", name: "Бур по бетону SDS-plus 6х110 мм", category: "Оснастка", price: 3.20, stock: 340, weight: 0.06 },
+        { sku: "БР-0816", name: "Бур по бетону SDS-plus 8х160 мм", category: "Оснастка", price: 4.50, stock: 280, weight: 0.09 },
+        { sku: "ПН-7500", name: "Пена монтажная профессиональная всесезонная 750 мл", category: "Химия", price: 15.60, stock: 420, weight: 0.85 },
+        { sku: "ГР-3100", name: "Герметик силиконовый универсальный прозрачный 310 мл", category: "Химия", price: 9.40, stock: 310, weight: 0.35 },
+        { sku: "ПР-1000", name: "Перчатки рабочие ХБ с ПВХ точкой (уп. 10 пар)", category: "СИЗ", price: 8.90, stock: 500, weight: 0.6 }
+    ];
+
+    let settings = JSON.parse(localStorage.getItem('b2b_settings')) || DEFAULT_SETTINGS;
+    let clients = JSON.parse(localStorage.getItem('b2b_clients')) || DEFAULT_CLIENTS;
+    let products = JSON.parse(localStorage.getItem('b2b_products')) || DEFAULT_PRODUCTS;
+    let currentClient = null;
+    let cart = {};
+    let rawExcelRows = [];
+
+    function init() {
+        applySettingsToUI();
+        renderClientsTable();
+        populateCategories();
+    }
+
+    function applySettingsToUI() {
+        document.getElementById('headerCompanyName').textContent = settings.companyName;
+        document.getElementById('headerPhone').textContent = settings.phone ? `Тел: ${settings.phone}` : '';
+        const logoImg = document.getElementById('headerLogo');
+        if (settings.logo) {
+            logoImg.src = settings.logo;
+            logoImg.style.display = 'block';
+        } else {
+            logoImg.style.display = 'none';
+        }
+        document.getElementById('adminCompanyName').value = settings.companyName;
+        document.getElementById('adminPhone').value = settings.phone;
+        document.getElementById('adminMinOrder').value = settings.minOrder;
+    }
+
+    function switchMode(mode) {
+        document.getElementById('btnModeBuyer').classList.toggle('active', mode === 'buyer');
+        document.getElementById('btnModeAdmin').classList.toggle('active', mode === 'admin');
+        if (mode === 'buyer') {
+            document.getElementById('buyerView').classList.remove('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+            if (currentClient) renderCatalog();
+        } else {
+            document.getElementById('buyerView').classList.add('hidden');
+            document.getElementById('adminView').classList.remove('hidden');
+        }
+    }
+
+    function loginBuyer() {
+        const code = document.getElementById('accessCodeInput').value.trim();
+        const found = clients.find(c => c.code === code);
+        if (!found) {
+            alert('Неверный код доступа! Попробуйте 1111 или 2222.');
+            return;
+        }
+        currentClient = found;
+        cart = {};
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('catalogBox').classList.remove('hidden');
+        document.getElementById('clientNameDisplay').textContent = currentClient.name;
+        document.getElementById('clientDiscountDisplay').textContent = `Ваша скидка: ${currentClient.discount}%`;
+        
+        const delayOption = document.querySelector('#paymentTerm option[value="delay"]');
+        delayOption.textContent = currentClient.delayDays > 0 
+            ? `Отсрочка платежа (${currentClient.delayDays} дн.)` 
+            : `Отсрочка платежа (недоступна по договору)`;
+        delayOption.disabled = currentClient.delayDays === 0;
+        document.getElementById('paymentTerm').value = 'prepay';
+
+        populateCategories();
+        renderCatalog();
+        updateCart();
+    }
+
+    function logoutBuyer() {
+        currentClient = null;
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('catalogBox').classList.add('hidden');
+        document.getElementById('accessCodeInput').value = '';
+    }
+
+    function populateCategories() {
+        const select = document.getElementById('categoryFilter');
+        const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+        select.innerHTML = '<option value="">Все категории</option>' + 
+            cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function getClientPrice(basePrice) {
+        const discount = currentClient ? currentClient.discount : 0;
+        return +(basePrice * (1 - discount / 100)).toFixed(2);
+    }
+
+    function renderCatalog() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const cat = document.getElementById('categoryFilter').value;
+        const tbody = document.getElementById('catalogTableBody');
+
+        const filtered = products.filter(p => {
+            const matchText = p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search);
+            const matchCat = !cat || p.category === cat;
+            return matchText && matchCat;
+        });
+
+        tbody.innerHTML = filtered.map(p => {
+            const personalPrice = getClientPrice(p.price);
+            const qty = cart[p.sku] || '';
+            const stockBadge = p.stock > 50 
+                ? `<span class="badge badge-green">${p.stock} шт.</span>` 
+                : `<span class="badge badge-yellow">Мало (${p.stock})</span>`;
+
+            return `
+                <tr>
+                    <td><strong>${p.sku}</strong></td>
+                    <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
+                    <td>${stockBadge}</td>
+                    <td style="color: var(--text-muted); text-decoration: line-through;">${p.price.toFixed(2)}</td>
+                    <td style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)} руб.</td>
+                    <td>
+                        <input type="number" class="qty-input" min="0" max="${p.stock}" value="${qty}" 
+                            onchange="setCartQty('${p.sku}', this.value)" placeholder="0">
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function setCartQty(sku, val) {
+        const qty = parseInt(val) || 0;
+        if (qty <= 0) {
+            delete cart[sku];
+        } else {
+            cart[sku] = qty;
+        }
+        updateCart();
+    }
+
+    function updateCart() {
+        let itemsCount = 0;
+        let totalQty = 0;
+        let totalWeight = 0;
+        let subtotal = 0;
+
+        for (const [sku, qty] of Object.entries(cart)) {
+            const prod = products.find(p => p.sku === sku);
+            if (!prod) continue;
+            itemsCount++;
+            totalQty += qty;
+            totalWeight += (prod.weight || 0) * qty;
+            subtotal += getClientPrice(prod.price) * qty;
+        }
+
+        const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
+        const finalSum = isPrepay ? +(subtotal * 0.98).toFixed(2) : +subtotal.toFixed(2);
+
+        document.getElementById('cartItemsCount').textContent = itemsCount;
+        document.getElementById('cartTotalQty').textContent = `${totalQty} шт.`;
+        document.getElementById('cartTotalWeight').textContent = `${totalWeight.toFixed(1)} кг`;
+        document.getElementById('cartTotalPrice').textContent = `${finalSum.toFixed(2)} руб.`;
+
+        const alertBox = document.getElementById('minOrderAlert');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        if (itemsCount === 0) {
+            alertBox.classList.add('hidden');
+            checkoutBtn.disabled = true;
+        } else if (finalSum < settings.minOrder) {
+            const diff = (settings.minOrder - finalSum).toFixed(2);
+            alertBox.textContent = `Минимальная сумма заказа ${settings.minOrder} руб. Добавьте товаров еще на ${diff} руб.`;
+            alertBox.classList.remove('hidden');
+            checkoutBtn.disabled = true;
+        } else {
+            alertBox.classList.add('hidden');
+            checkoutBtn.disabled = false;
+        }
+    }
+
+    function openOrderModal() {
+        const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
+        const delivery = document.getElementById('deliveryTerm').value === 'pickup' ? 'Самовывоз' : 'Доставка поставщиком';
+        const payText = isPrepay ? 'Предоплата 100% (скидка -2%)' : `Отсрочка ${currentClient.delayDays} дн.`;
+        
+        document.getElementById('orderSummaryText').innerHTML = `
+            <strong>Поставщик:</strong> ${settings.companyName}<br>
+            <strong>Покупатель:</strong> ${currentClient.name} (базовая скидка ${currentClient.discount}%)<br>
+            <strong>Оплата:</strong> ${payText}<br>
+            <strong>Получение:</strong> ${delivery}<br>
+            <strong>Итоговая сумма к оплате:</strong> ${document.getElementById('cartTotalPrice').textContent}
+        `;
+        document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function closeOrderModal() {
+        document.getElementById('orderModal').style.display = 'none';
+    }
+    function downloadOrderExcel() {
+        const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
+        const mult = isPrepay ? 0.98 : 1;
+
+        const rows = [
+            ["СПЕЦИФИКАЦИЯ ЗАКАЗА"],
+            ["Поставщик:", settings.companyName],
+            ["Покупатель:", currentClient.name],
+            ["Дата:", new Date().toLocaleDateString('ru-RU')],
+            [],
+            ["Артикул", "Наименование", "Кол-во (шт)", "Цена за ед. (руб)", "Сумма (руб)", "Вес (кг)"]
+        ];
+
+        let totalSum = 0;
+        for (const [sku, qty] of Object.entries(cart)) {
+            const prod = products.find(p => p.sku === sku);
+            if (!prod) continue;
+            const unitPrice = +(getClientPrice(prod.price) * mult).toFixed(2);
+            const rowSum = +(unitPrice * qty).toFixed(2);
+            totalSum += rowSum;
+            rows.push([prod.sku, prod.name, qty, unitPrice, rowSum, +((prod.weight || 0) * qty).toFixed(2)]);
+        }
+
+        rows.push([]);
+        rows.push(["", "", "", "ИТОГО:", +totalSum.toFixed(2), ""]);
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Заказ");
+        XLSX.writeFile(wb, `Zakaz_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
+    }
+
+    function saveSettings() {
+        settings.companyName = document.getElementById('adminCompanyName').value;
+        settings.phone = document.getElementById('adminPhone').value;
+        settings.minOrder = parseFloat(document.getElementById('adminMinOrder').value) || 0;
+        localStorage.setItem('b2b_settings', JSON.stringify(settings));
+        applySettingsToUI();
+        alert('Настройки компании сохранены!');
+    }
+
+    function handleLogoUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            settings.logo = evt.target.result;
+            localStorage.setItem('b2b_settings', JSON.stringify(settings));
+            applySettingsToUI();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function renderClientsTable() {
+        const tbody = document.getElementById('clientsTableBody');
+        tbody.innerHTML = clients.map((c, idx) => `
+            <tr>
+                <td><strong>${c.name}</strong></td>
+                <td><code>${c.code}</code></td>
+                <td>${c.discount}%</td>
+                <td>${c.delayDays} дн.</td>
+                <td><button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function addClient() {
+        const name = document.getElementById('newClientName').value.trim();
+        const code = document.getElementById('newClientCode').value.trim();
+        const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
+        const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
+
+        if (!name || !code) {
+            alert('Укажите название клиента и код доступа!');
+            return;
+        }
+        clients.push({ id: Date.now(), name, code, discount, delayDays });
+        localStorage.setItem('b2b_clients', JSON.stringify(clients));
+        renderClientsTable();
+        document.getElementById('newClientName').value = '';
+        document.getElementById('newClientCode').value = '';
+    }
+
+    function deleteClient(idx) {
+        clients.splice(idx, 1);
+        localStorage.setItem('b2b_clients', JSON.stringify(clients));
+        renderClientsTable();
+    }
+
+    function handleExcelSelect(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            rawExcelRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+            
+            if (rawExcelRows.length < 2) {
+                alert('Файл пустой или не содержит данных!');
+                return;
+            }
+            showMappingUI(rawExcelRows);
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function showMappingUI(rows) {
+        const colCount = rows[0].length;
+        const fields = [
+            { key: 'sku', label: 'Артикул *' },
+            { key: 'name', label: 'Наименование *' },
+            { key: 'price', label: 'Базовая цена *' },
+            { key: 'stock', label: 'Остаток (шт)' },
+            { key: 'category', label: 'Категория' },
+            { key: 'weight', label: 'Вес 1 шт (кг)' }
+        ];
+
+        let optionsHtml = '<option value="-1">-- Не использовать --</option>';
+        for (let i = 0; i < colCount; i++) {
+            const sample = rows[0][i] || `Колонка ${i + 1}`;
+            optionsHtml += `<option value="${i}">Колонка ${i + 1} (${sample})</option>`;
+        }
+
+        document.getElementById('mappingSelectors').innerHTML = fields.map(f => `
+            <div>
+                <label>${f.label}</label>
+                <select id="map_${f.key}">${optionsHtml}</select>
+            </div>
+        `).join('');
+
+        fields.forEach((f, idx) => {
+            if (idx < colCount) document.getElementById(`map_${f.key}`).value = idx;
+        });
+
+        const previewHtml = rows.slice(0, 5).map((r, rIdx) => `
+            <tr>${r.map(cell => `<${rIdx===0?'th':'td'}>${cell ?? ''}</${rIdx===0?'th':'td'}>`).join('')}</tr>
+        `).join('');
+        document.getElementById('previewTable').innerHTML = previewHtml;
+        document.getElementById('mappingArea').classList.remove('hidden');
+    }
+
+    function applyImportedPrice() {
+        const idxSku = parseInt(document.getElementById('map_sku').value);
+        const idxName = parseInt(document.getElementById('map_name').value);
+        const idxPrice = parseInt(document.getElementById('map_price').value);
+        const idxStock = parseInt(document.getElementById('map_stock').value);
+        const idxCat = parseInt(document.getElementById('map_category').value);
+        const idxWeight = parseInt(document.getElementById('map_weight').value);
+
+        if (idxSku < 0 || idxName < 0 || idxPrice < 0) {
+            alert('Обязательно укажите колонки для Артикула, Наименования и Цены!');
+            return;
+        }
+
+        const imported = [];
+        for (let i = 1; i < rawExcelRows.length; i++) {
+            const r = rawExcelRows[i];
+            if (!r[idxName] || r[idxPrice] === undefined) continue;
+            const cleanPrice = parseFloat(String(r[idxPrice]).replace(/[^\d.,]/g, '').replace(',', '.'));
+            if (isNaN(cleanPrice)) continue;
+
+            imported.push({
+                sku: String(r[idxSku] || `ART-${i}`),
+                name: String(r[idxName]),
+                price: cleanPrice,
+                stock: idxStock >= 0 ? (parseInt(r[idxStock]) || 100) : 100,
+                category: idxCat >= 0 ? String(r[idxCat] || 'Общий каталог') : 'Общий каталог',
+                weight: idxWeight >= 0 ? (parseFloat(String(r[idxWeight]).replace(',', '.')) || 0) : 0
+            });
+        }
+
+        if (imported.length === 0) {
+            alert('Не удалось распознать товары. Проверьте, правильно ли выбрана колонка с ценой.');
+            return;
+        }
+
+        products = imported;
+        localStorage.setItem('b2b_products', JSON.stringify(products));
+        populateCategories();
+        alert(`Успешно загружено товаров: ${imported.length} шт.! Переключитесь в Кабинет покупателя для проверки.`);
+    }
+
+    function resetDemoData() {
+        if (!confirm('Сбросить все настройки, клиентов и загруженный прайс к исходным примерам?')) return;
+        localStorage.removeItem('b2b_settings');
+        localStorage.removeItem('b2b_clients');
+        localStorage.removeItem('b2b_products');
+        location.reload();
+    }
+
+    init();
+</script>
+</body>
+</html>
