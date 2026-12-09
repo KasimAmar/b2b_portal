@@ -801,7 +801,8 @@
                 sku: String(r[idxSku] || `ART-${i}`),
                 name: String(r[idxName]),
                 price: cleanPrice,
-                stock: idxStock >= 0 ? (parseInt(r[idxStock]) || 100) : 100,
+               stock: idxStock >= 0 ? (parseInt(r[idxStock]) || 0) : 0,
+
                 category: idxCat >= 0 ? String(r[idxCat] || 'Общий каталог') : 'Общий каталог',
                 weight: idxWeight >= 0 ? (parseFloat(String(r[idxWeight]).replace(',', '.')) || 0) : 0
             });
