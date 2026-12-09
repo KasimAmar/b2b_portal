@@ -490,86 +490,7 @@
         <button type="button" class="btn" style="width: 100%;" onclick="closeNoticeModal()">Понятно</button>
     </div>
 </div>
-    function renderOrdersTable() {
-        const tbody = document.getElementById('ordersTableBody');
-        if (!tbody) return;
-        const now = Date.now();
-
-        if (orders.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Заказов пока нет</td></tr>';
-            return;
-        }
-
-        tbody.innerHTML = orders.map(o => {
-            const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
-            let statusHtml = '';
-            let actionsHtml = '';
-
-            if (o.status === 'paid') {
-                statusHtml = '<span class="badge badge-green">Оплачен (списан)</span>';
-                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Завершен</span>';
-            } else if (o.status === 'cancelled') {
-                statusHtml = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">Отменен</span>';
-                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Возвращен</span>';
-            } else if (o.expiresAt <= now) {
-                statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Резерв истек</span>';
-                actionsHtml = `
-                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
-                    <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">В архив</button>
-                `;
-            } else {
-                const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
-                statusHtml = `<span class="badge badge-yellow">Резерв (ост. ~${hoursLeft} ч.)</span>`;
-                actionsHtml = `
-                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
-                    <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">Снять бронь</button>
-                `;
-            }
-
-            return `
-                <tr>
-                    <td><strong>№ ${o.invoiceNum}</strong></td>
-                    <td style="font-size: 12px;">${o.date}</td>
-                    <td>${o.clientName}</td>
-                    <td style="font-size: 12px; max-width: 260px;">${itemsSummary}</td>
-                    <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
-                    <td>${statusHtml}</td>
-                    <td style="display: flex; gap: 6px;">${actionsHtml}</td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    function confirmOrderPaid(orderId) {
-        const order = orders.find(o => o.id === orderId);
-        if (!order) return;
-        if (!confirm(`Подтвердить оплату по счету № ${order.invoiceNum}? Товар будет окончательно списан со склада.`)) return;
-
-        // Списываем товар с физического остатка на складе
-        order.items.forEach(item => {
-            const prod = products.find(p => p.sku === item.sku);
-            if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
-        });
-
-        order.status = 'paid';
-        localStorage.setItem('b2b_products', JSON.stringify(products));
-        localStorage.setItem('b2b_orders', JSON.stringify(orders));
-        renderOrdersTable();
-        renderAdminProducts();
-        showNotice(`Счет № ${order.invoiceNum} отмечен как оплаченный, остатки на складе списаны.`, 'Оплата подтверждена', '✅');
-    }
-
-    function cancelOrder(orderId) {
-        const order = orders.find(o => o.id === orderId);
-        if (!order) return;
-        if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
-
-        order.status = 'cancelled';
-        localStorage.setItem('b2b_orders', JSON.stringify(orders));
-        renderOrdersTable();
-        showNotice(`Резерв по счету № ${order.invoiceNum} снят, товары снова доступны для заказа.`, 'Резерв отменен', '🔄');
-    }
-
+    
 <script>
         const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
         function showNotice(text, title = 'Внимание', icon = '⚠️') {
@@ -782,15 +703,17 @@
         const sortMode = document.getElementById('priceSort').value;
         const tbody = document.getElementById('catalogTableBody');
 
-        let filtered = products.filter(p => {
+                let filtered = products.filter(p => {
             const matchText = p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search);
             const matchCat = !cat || p.category === cat;
+            const avail = getAvailableStock(p.sku);
             let matchStock = true;
-            if (stockMode === 'in_stock') matchStock = p.stock > 0;
-            else if (stockMode === 'low') matchStock = p.stock > 0 && p.stock <= 10;
-            else if (stockMode === 'out') matchStock = p.stock === 0;
+            if (stockMode === 'in_stock') matchStock = avail > 0;
+            else if (stockMode === 'low') matchStock = avail > 0 && avail <= 10;
+            else if (stockMode === 'out') matchStock = avail === 0;
             return matchText && matchCat && matchStock;
         });
+
 
         if (sortMode === 'asc') {
             filtered.sort((a, b) => a.price - b.price);
@@ -1402,13 +1325,16 @@
     }
 
 
-    function resetDemoData() {
-        if (!confirm('Сбросить все настройки, клиентов и загруженный прайс к исходным примерам?')) return;
+        function resetDemoData() {
+        if (!confirm('Сбросить все настройки, клиентов, заказы и загруженный прайс к исходным примерам?')) return;
         localStorage.removeItem('b2b_settings');
         localStorage.removeItem('b2b_clients');
         localStorage.removeItem('b2b_products');
+        localStorage.removeItem('b2b_orders');
+        localStorage.removeItem('b2b_invoice_num');
         location.reload();
     }
+
 
         init();
 
@@ -1499,6 +1425,85 @@
     }
 
     renderAdminProducts();
+function renderOrdersTable() {
+        const tbody = document.getElementById('ordersTableBody');
+        if (!tbody) return;
+        const now = Date.now();
+
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Заказов пока нет</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = orders.map(o => {
+            const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
+            let statusHtml = '';
+            let actionsHtml = '';
+
+            if (o.status === 'paid') {
+                statusHtml = '<span class="badge badge-green">Оплачен (списан)</span>';
+                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Завершен</span>';
+            } else if (o.status === 'cancelled') {
+                statusHtml = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">Отменен</span>';
+                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Возвращен</span>';
+            } else if (o.expiresAt <= now) {
+                statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Резерв истек</span>';
+                actionsHtml = `
+                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
+                    <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">В архив</button>
+                `;
+            } else {
+                const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
+                statusHtml = `<span class="badge badge-yellow">Резерв (ост. ~${hoursLeft} ч.)</span>`;
+                actionsHtml = `
+                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
+                    <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">Снять бронь</button>
+                `;
+            }
+
+            return `
+                <tr>
+                    <td><strong>№ ${o.invoiceNum}</strong></td>
+                    <td style="font-size: 12px;">${o.date}</td>
+                    <td>${o.clientName}</td>
+                    <td style="font-size: 12px; max-width: 260px;">${itemsSummary}</td>
+                    <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
+                    <td>${statusHtml}</td>
+                    <td style="display: flex; gap: 6px;">${actionsHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function confirmOrderPaid(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!confirm(`Подтвердить оплату по счету № ${order.invoiceNum}? Товар будет окончательно списан со склада.`)) return;
+
+        // Списываем товар с физического остатка на складе
+        order.items.forEach(item => {
+            const prod = products.find(p => p.sku === item.sku);
+            if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+        });
+
+        order.status = 'paid';
+        localStorage.setItem('b2b_products', JSON.stringify(products));
+        localStorage.setItem('b2b_orders', JSON.stringify(orders));
+        renderOrdersTable();
+        renderAdminProducts();
+        showNotice(`Счет № ${order.invoiceNum} отмечен как оплаченный, остатки на складе списаны.`, 'Оплата подтверждена', '✅');
+    }
+
+    function cancelOrder(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
+
+        order.status = 'cancelled';
+        localStorage.setItem('b2b_orders', JSON.stringify(orders));
+        renderOrdersTable();
+        showNotice(`Резерв по счету № ${order.invoiceNum} снят, товары снова доступны для заказа.`, 'Резерв отменен', '🔄');
+    }
 
 </script>
 </body>
