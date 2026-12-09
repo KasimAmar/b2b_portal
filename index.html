@@ -205,17 +205,17 @@
             <div class="buyer-layout">
                 <div class="card">
                                        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
-                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog()" style="flex: 2; min-width: 200px;">
-                        <select id="categoryFilter" style="flex: 1; min-width: 160px;" onchange="renderCatalog()">
+                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog(true)" style="flex: 2; min-width: 200px;">
+                        <select id="categoryFilter" style="flex: 1; min-width: 160px;" onchange="renderCatalog(true)">
                             <option value="">Все категории</option>
                         </select>
-                        <select id="stockFilter" style="flex: 1; min-width: 150px;" onchange="renderCatalog()">
+                        <select id="stockFilter" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
                             <option value="all">Все товары</option>
                             <option value="in_stock">В наличии (> 0)</option>
                             <option value="low">Мало (1–10)</option>
                             <option value="out">Нет в наличии (0)</option>
                         </select>
-                        <select id="priceSort" style="flex: 1; min-width: 150px;" onchange="renderCatalog()">
+                        <select id="priceSort" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
                             <option value="default">Сортировка цены</option>
                             <option value="asc">Сначала дешевле ↑</option>
                             <option value="desc">Сначала дороже ↓</option>
@@ -238,6 +238,8 @@
                             <tbody id="catalogTableBody"></tbody>
                         </table>
                     </div>
+                                        <div id="paginationControls" style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px;"></div>
+
                 </div>
 
                     <div class="card cart-panel">
@@ -613,7 +615,18 @@
     }
 
 
-              function renderCatalog() {
+                  let currentPage = 1;
+    const ITEMS_PER_PAGE = 20;
+
+    function changePage(page) {
+        currentPage = page;
+        renderCatalog(false);
+        document.getElementById('catalogTableBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderCatalog(resetPage = false) {
+        if (resetPage) currentPage = 1;
+
         const search = document.getElementById('searchInput').value.toLowerCase();
         const cat = document.getElementById('categoryFilter').value;
         const stockMode = document.getElementById('stockFilter').value;
@@ -636,7 +649,15 @@
             filtered.sort((a, b) => b.price - a.price);
         }
 
-        tbody.innerHTML = filtered.map(p => {
+        // Расчет пагинации
+        const totalItems = filtered.length;
+        const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+        const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+        tbody.innerHTML = paginatedItems.map(p => {
             const personalPrice = getClientPrice(p.price);
             const qty = cart[p.sku] || '';
             const u = p.unit || 'шт.';
@@ -662,6 +683,27 @@
                 </tr>
             `;
         }).join('');
+
+        // Отрисовка кнопок пагинации
+        const pagContainer = document.getElementById('paginationControls');
+        if (pagContainer) {
+            if (totalItems === 0) {
+                pagContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Товары не найдены</span>';
+            } else {
+                pagContainer.innerHTML = `
+                    <span style="font-size: 13px; color: var(--text-muted);">
+                        Показано <strong>${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, totalItems)}</strong> из <strong>${totalItems}</strong> позиций
+                    </span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                            ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← Назад</button>
+                        <span style="font-size: 13px; font-weight: 600;">Стр. ${currentPage} из ${totalPages}</span>
+                        <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                            ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Вперед →</button>
+                    </div>
+                `;
+            }
+        }
     }
 
         function setCartQty(sku, val) {
