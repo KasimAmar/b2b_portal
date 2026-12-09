@@ -311,6 +311,11 @@
                     <label>Минимальная сумма оптового заказа (руб.)</label>
                     <input type="number" id="adminMinOrder">
                 </div>
+                                <div class="form-group">
+                    <label>Срок резерва по счету (часов)</label>
+                    <input type="number" id="adminReserveHours" value="48" placeholder="48">
+                </div>
+
                 <div class="form-group">
                     <label>Курс EUR НБРБ (BYN) + надбавка (%)</label>
                     <div style="display: flex; gap: 8px;">
@@ -433,6 +438,28 @@
                 <tbody id="clientsTableBody"></tbody>
             </table>
         </div>
+        <div class="card">
+            <h3>4. Журнал заказов и резервов</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: -6px;">
+                Активные резервы автоматически уменьшают доступный остаток для других клиентов до истечения срока или оплаты.
+            </p>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>№ Счета</th>
+                            <th>Дата</th>
+                            <th>Покупатель</th>
+                            <th>Позиции</th>
+                            <th>Сумма с НДС</th>
+                            <th>Статус / Таймер</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
 
         <div style="text-align: right;">
             <button class="btn btn-outline" style="color: var(--danger);" onclick="resetDemoData()">
@@ -463,6 +490,85 @@
         <button type="button" class="btn" style="width: 100%;" onclick="closeNoticeModal()">Понятно</button>
     </div>
 </div>
+    function renderOrdersTable() {
+        const tbody = document.getElementById('ordersTableBody');
+        if (!tbody) return;
+        const now = Date.now();
+
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Заказов пока нет</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = orders.map(o => {
+            const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
+            let statusHtml = '';
+            let actionsHtml = '';
+
+            if (o.status === 'paid') {
+                statusHtml = '<span class="badge badge-green">Оплачен (списан)</span>';
+                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Завершен</span>';
+            } else if (o.status === 'cancelled') {
+                statusHtml = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">Отменен</span>';
+                actionsHtml = '<span style="color: var(--text-muted); font-size: 12px;">Возвращен</span>';
+            } else if (o.expiresAt <= now) {
+                statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Резерв истек</span>';
+                actionsHtml = `
+                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
+                    <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">В архив</button>
+                `;
+            } else {
+                const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
+                statusHtml = `<span class="badge badge-yellow">Резерв (ост. ~${hoursLeft} ч.)</span>`;
+                actionsHtml = `
+                    <button type="button" class="btn btn-success" style="padding:4px 8px; font-size:12px;" onclick="confirmOrderPaid(${o.id})">Оплачен</button>
+                    <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="cancelOrder(${o.id})">Снять бронь</button>
+                `;
+            }
+
+            return `
+                <tr>
+                    <td><strong>№ ${o.invoiceNum}</strong></td>
+                    <td style="font-size: 12px;">${o.date}</td>
+                    <td>${o.clientName}</td>
+                    <td style="font-size: 12px; max-width: 260px;">${itemsSummary}</td>
+                    <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
+                    <td>${statusHtml}</td>
+                    <td style="display: flex; gap: 6px;">${actionsHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function confirmOrderPaid(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!confirm(`Подтвердить оплату по счету № ${order.invoiceNum}? Товар будет окончательно списан со склада.`)) return;
+
+        // Списываем товар с физического остатка на складе
+        order.items.forEach(item => {
+            const prod = products.find(p => p.sku === item.sku);
+            if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+        });
+
+        order.status = 'paid';
+        localStorage.setItem('b2b_products', JSON.stringify(products));
+        localStorage.setItem('b2b_orders', JSON.stringify(orders));
+        renderOrdersTable();
+        renderAdminProducts();
+        showNotice(`Счет № ${order.invoiceNum} отмечен как оплаченный, остатки на складе списаны.`, 'Оплата подтверждена', '✅');
+    }
+
+    function cancelOrder(orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (!order) return;
+        if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
+
+        order.status = 'cancelled';
+        localStorage.setItem('b2b_orders', JSON.stringify(orders));
+        renderOrdersTable();
+        showNotice(`Резерв по счету № ${order.invoiceNum} снят, товары снова доступны для заказа.`, 'Резерв отменен', '🔄');
+    }
 
 <script>
         const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
@@ -508,16 +614,34 @@
         { sku: "ПР-1000", name: "Перчатки рабочие ХБ с ПВХ точкой (уп. 10 пар)", category: "СИЗ", price: 8.90, stock: 500, weight: 0.6 }
     ];
 
-    let settings = JSON.parse(localStorage.getItem('b2b_settings')) || DEFAULT_SETTINGS;
+        let settings = JSON.parse(localStorage.getItem('b2b_settings')) || DEFAULT_SETTINGS;
     let clients = JSON.parse(localStorage.getItem('b2b_clients')) || DEFAULT_CLIENTS;
     let products = JSON.parse(localStorage.getItem('b2b_products')) || DEFAULT_PRODUCTS;
     let currentClient = null;
     let cart = {};
     let rawExcelRows = [];
 
+    let orders = JSON.parse(localStorage.getItem('b2b_orders')) || [];
+
+    function getAvailableStock(sku) {
+        const prod = products.find(p => p.sku === sku);
+        if (!prod) return 0;
+        const now = Date.now();
+        // Суммируем количество этого товара во всех активных (не просроченных) резервах
+        const reservedQty = orders
+            .filter(o => o.status === 'reserved' && o.expiresAt > now)
+            .reduce((sum, o) => {
+                const item = o.items.find(i => i.sku === sku);
+                return sum + (item ? item.qty : 0);
+            }, 0);
+        return Math.max(0, prod.stock - reservedQty);
+    }
+
+
        function init() {
         applySettingsToUI();
         renderClientsTable();
+        renderOrdersTable();
         populateCategories();
         fetchNbrbRate(false);
     }
@@ -559,6 +683,9 @@
         document.getElementById('adminMinOrder').value = settings.minOrder;
         document.getElementById('adminEurRate').value = settings.eurRate || 3.50;
         document.getElementById('adminRateMarkup').value = settings.rateMarkup ?? 3;
+          const resInput = document.getElementById('adminReserveHours');
+        if (resInput) resInput.value = settings.reserveHours ?? 48;
+
     }
 
 
@@ -679,16 +806,17 @@
         const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
         const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
-        tbody.innerHTML = paginatedItems.map(p => {
+                tbody.innerHTML = paginatedItems.map(p => {
             const personalPrice = getClientPrice(p.price);
             const qty = cart[p.sku] || '';
             const u = p.unit || 'шт.';
+            const avail = getAvailableStock(p.sku);
             
-            let stockBadge = `<span class="badge badge-green">${p.stock} ${u}</span>`;
-            if (p.stock === 0) {
+            let stockBadge = `<span class="badge badge-green">${avail} ${u}</span>`;
+            if (avail === 0) {
                 stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
-            } else if (p.stock <= 10) {
-                stockBadge = `<span class="badge badge-yellow">Мало (${p.stock} ${u})</span>`;
+            } else if (avail <= 10) {
+                stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
             }
 
             return `
@@ -699,12 +827,13 @@
                     <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${(p.price * settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(2)}${BYN_ICON}</td>
                     <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
                     <td>
-                        <input type="number" class="qty-input" min="0" max="${p.stock}" value="${qty}" 
+                        <input type="number" class="qty-input" min="0" max="${avail}" value="${qty}" 
                             onchange="setCartQty('${p.sku}', this.value)" placeholder="0">
                     </td>
                 </tr>
             `;
         }).join('');
+
 
         // Отрисовка кнопок пагинации
         const pagContainer = document.getElementById('paginationControls');
@@ -728,17 +857,18 @@
         }
     }
 
-           function setCartQty(sku, val) {
+              function setCartQty(sku, val) {
         let qty = parseInt(val) || 0;
         const prod = products.find(p => p.sku === sku);
+        const avail = getAvailableStock(sku);
         
-        if (prod && qty > prod.stock) {
+        if (prod && qty > avail) {
             showNotice(
-                `На складе доступно только ${prod.stock} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество в заказе автоматически скорректировано в меньшую сторону.`,
+                `Свободный остаток (с учетом резервов) составляет ${avail} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество в заказе автоматически скорректировано.`,
                 'Ограничение по остатку',
                 '📦'
             );
-            qty = prod.stock;
+            qty = avail;
             const inputEl = document.querySelector(`input[onchange="setCartQty('${sku}', this.value)"]`);
             if (inputEl) inputEl.value = qty > 0 ? qty : '';
         }
@@ -750,6 +880,7 @@
         }
         updateCart();
     }
+
            function removeCartItem(sku) {
         delete cart[sku];
         renderCatalog();
@@ -825,20 +956,59 @@
     }
 
 
+       let currentOrderId = null;
+
     function openOrderModal() {
         const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
         const delivery = document.getElementById('deliveryTerm').value === 'pickup' ? 'Самовывоз' : 'Доставка поставщиком';
-       const payText = isPrepay ? 'Предоплата 100%' : `Отсрочка ${currentClient.delayDays} дн.`;
+        const payText = isPrepay ? 'Предоплата 100%' : `Отсрочка ${currentClient.delayDays} дн.`;
         
+        let invoiceNum = (parseInt(localStorage.getItem('b2b_invoice_num')) || 32) + 1;
+        localStorage.setItem('b2b_invoice_num', invoiceNum);
+
+        const orderItems = [];
+        let sumNoVat = 0;
+        for (const [sku, qty] of Object.entries(cart)) {
+            const prod = products.find(p => p.sku === sku);
+            if (!prod) continue;
+            const price = getClientPrice(prod.price);
+            sumNoVat += price * qty;
+            orderItems.push({ sku: prod.sku, name: prod.name, qty, unit: prod.unit || 'шт.', price });
+        }
+        const totalWithVat = +(sumNoVat * 1.20).toFixed(2);
+        const hours = settings.reserveHours ?? 48;
+
+        const newOrder = {
+            id: Date.now(),
+            invoiceNum: invoiceNum,
+            date: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            clientName: currentClient.name,
+            items: orderItems,
+            totalWithVat: totalWithVat,
+            status: 'reserved', // reserved | paid | cancelled
+            expiresAt: Date.now() + hours * 3600 * 1000
+        };
+
+        orders.unshift(newOrder);
+        localStorage.setItem('b2b_orders', JSON.stringify(orders));
+        currentOrderId = newOrder.id;
+
         document.getElementById('orderSummaryText').innerHTML = `
+            <strong>Счет № ${invoiceNum} (Товар поставлен в резерв на ${hours} ч.)</strong><br>
             <strong>Поставщик:</strong> ${settings.companyName}<br>
-            <strong>Покупатель:</strong> ${currentClient.name} (базовая скидка ${currentClient.discount}%)<br>
-            <strong>Оплата:</strong> ${payText}<br>
-            <strong>Получение:</strong> ${delivery}<br>
-            <strong>Итоговая сумма к оплате:</strong> ${document.getElementById('cartTotalPrice').textContent}
+            <strong>Покупатель:</strong> ${currentClient.name}<br>
+            <strong>Оплата:</strong> ${payText} | <strong>Получение:</strong> ${delivery}<br>
+            <strong>Итоговая сумма с НДС:</strong> ${totalWithVat.toFixed(2)}${BYN_ICON}
         `;
         document.getElementById('orderModal').style.display = 'flex';
+        
+        // Очищаем корзину и обновляем остатки в каталоге (резерв уже списал доступное кол-во)
+        cart = {};
+        renderCatalog(false);
+        updateCart();
+        renderOrdersTable();
     }
+
 
     function closeOrderModal() {
         document.getElementById('orderModal').style.display = 'none';
@@ -896,23 +1066,26 @@
         return fullStr.charAt(0).toUpperCase() + fullStr.slice(1);
     }
 
-    function downloadOrderExcel() {
-        let invoiceNum = (parseInt(localStorage.getItem('b2b_invoice_num')) || 32) + 1;
-        localStorage.setItem('b2b_invoice_num', invoiceNum);
+        function downloadOrderExcel() {
+        const order = orders.find(o => o.id === currentOrderId);
+        if (!order) {
+            alert('Заказ не найден!');
+            return;
+        }
 
         const months = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
         const now = new Date();
         const dateStr = `${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()} г.`;
 
-        const buyerInfo = currentClient.requisites 
-            ? `Покупатель: ${currentClient.name}, адрес: ${currentClient.requisites}` 
-            : `Покупатель: ${currentClient.name}`;
+        const buyerInfo = currentClient && currentClient.requisites 
+            ? `Покупатель: ${order.clientName}, адрес: ${currentClient.requisites}` 
+            : `Покупатель: ${order.clientName}`;
 
         const rows = [
             ["ПОСТАВЩИК:"],
             ["", "", "", settings.companyName],
             [],
-            [`СЧЕТ № ${invoiceNum} от ${dateStr}`],
+            [`СЧЕТ № ${order.invoiceNum} от ${dateStr}`],
             [],
             [buyerInfo],
             [],
@@ -925,65 +1098,51 @@
         let totalVat = 0;
         let totalWithVat = 0;
 
-        for (const [sku, qty] of Object.entries(cart)) {
-            const prod = products.find(p => p.sku === sku);
-            if (!prod) continue;
-
-            const priceNoVat = getClientPrice(prod.price);
-            const sumNoVat = +(priceNoVat * qty).toFixed(2);
+        order.items.forEach(item => {
+            const sumNoVat = +(item.price * item.qty).toFixed(2);
             const vatRate = 20;
             const vatSum = +(sumNoVat * (vatRate / 100)).toFixed(2);
             const rowWithVat = +(sumNoVat + vatSum).toFixed(2);
 
-            totalQty += qty;
+            totalQty += item.qty;
             totalSumNoVat = +(totalSumNoVat + sumNoVat).toFixed(2);
             totalVat = +(totalVat + vatSum).toFixed(2);
             totalWithVat = +(totalWithVat + rowWithVat).toFixed(2);
 
             rows.push([
                 idx++,
-                `${prod.sku} ${prod.name}`,
-                prod.unit || "шт.",
-                qty,
-                priceNoVat,
+                `${item.sku} ${item.name}`,
+                item.unit || "шт.",
+                item.qty,
+                item.price,
                 sumNoVat,
                 vatRate,
                 vatSum,
                 rowWithVat
             ]);
-        }
+        });
 
         rows.push(["Итого:", "", "", totalQty, "х", totalSumNoVat, "х", totalVat, totalWithVat]);
         rows.push([`Сумма НДС: ${sumToWordsByn(totalVat)}`]);
         rows.push([]);
         rows.push([`Всего к оплате на сумму с НДС: ${sumToWordsByn(totalWithVat)}`]);
         rows.push([]);
-        rows.push([`ПОСТАВЩИК :  ${settings.companyName}`, "", "", "", "", `ПОКУПАТЕЛЬ :  ${currentClient.name}`]);
+        rows.push([`ПОСТАВЩИК :  ${settings.companyName}`, "", "", "", "", `ПОКУПАТЕЛЬ :  ${order.clientName}`]);
         rows.push([]);
         rows.push(["/_____________________/__________________", "", "", "", "", "/_____________________/__________________"]);
         rows.push(["М.П.", "", "", "", "", "М.П."]);
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [
-            { wch: 5 },  // №
-            { wch: 55 }, // Наименование
-            { wch: 14 }, // Ед. изм.
-            { wch: 12 }, // Кол-во
-            { wch: 12 }, // Цена
-            { wch: 14 }, // Сумма
-            { wch: 12 }, // Ставка НДС
-            { wch: 14 }, // Сумма НДС
-            { wch: 16 }  // Всего с НДС
+            { wch: 5 }, { wch: 55 }, { wch: 14 }, { wch: 12 },
+            { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 16 }
         ];
 
-       
-            // Объединение ячеек для заголовка счета, покупателя и сумм прописью
         ws['!merges'] = [
-            { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } }, // СЧЕТ № ...
-            { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } }, // Покупатель: ...
+            { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } },
+            { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } },
         ];
 
-        // Стили оформления
         const borderThin = {
             top: { style: "thin", color: { rgb: "000000" } },
             bottom: { style: "thin", color: { rgb: "000000" } },
@@ -1009,9 +1168,8 @@
             alignment: { vertical: "center" }
         };
 
-        // Применяем стили к ячейкам
-        const headerRowIdx = 7; // 8-я строка (шапка таблицы)
-        const totalRowIdx = headerRowIdx + idx; // строка "Итого:"
+        const headerRowIdx = 7;
+        const totalRowIdx = headerRowIdx + idx;
 
         if (ws['A4']) ws['A4'].s = styleTitle;
         if (ws['A6']) ws['A6'].s = styleBold;
@@ -1020,31 +1178,31 @@
             for (let c = 0; c <= 8; c++) {
                 const cellRef = XLSX.utils.encode_cell({ r, c });
                 if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
-                if (r === headerRowIdx) {
-                    ws[cellRef].s = styleHeader;
-                } else if (r === totalRowIdx) {
-                    ws[cellRef].s = styleTotal;
-                } else {
-                    ws[cellRef].s = styleCell;
-                }
+                if (r === headerRowIdx) ws[cellRef].s = styleHeader;
+                else if (r === totalRowIdx) ws[cellRef].s = styleTotal;
+                else ws[cellRef].s = styleCell;
             }
         }
+
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Счет");
-        XLSX.writeFile(wb, `Schet_${invoiceNum}_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
+        XLSX.writeFile(wb, `Schet_${order.invoiceNum}_${order.clientName.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
     }
+      
+      
 
-
-        function saveSettings() {
+            function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
         settings.phone = document.getElementById('adminPhone').value;
         settings.minOrder = parseFloat(document.getElementById('adminMinOrder').value) || 0;
         settings.eurRate = parseFloat(document.getElementById('adminEurRate').value) || 3.50;
         settings.rateMarkup = parseFloat(document.getElementById('adminRateMarkup').value) || 0;
+        settings.reserveHours = parseInt(document.getElementById('adminReserveHours').value) || 48;
         localStorage.setItem('b2b_settings', JSON.stringify(settings));
         applySettingsToUI();
         alert('Настройки компании и курс валюты сохранены!');
     }
+
 
 
     function handleLogoUpload(e) {
