@@ -222,6 +222,7 @@
                 Загрузите любой файл .xlsx или .csv и укажите, в каких колонках находятся данные.
             </p>
             <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)">
+            <button type="button" class="btn btn-outline" style="color: var(--danger); margin-top: 8px;" onclick="clearPriceList()">Очистить текущий прайс-лист</button>
             
             <div id="mappingArea" class="hidden" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
                 <label style="margin-bottom: 8px;">Укажите соответствие колонок:</label>
