@@ -64,6 +64,12 @@
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
         th { background: #f9fafb; font-weight: 600; color: var(--text-muted); }
         .qty-input { width: 80px; text-align: center; padding: 6px; }
+                .price-cell { white-space: nowrap; }
+        .byn-sign {
+            display: inline-block; width: 0.75em; height: 0.9em;
+            vertical-align: -0.12em; margin-left: 3px;
+        }
+
                 .badge {
             padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
             display: inline-block; white-space: nowrap; text-align: center;
@@ -145,14 +151,15 @@
                     <div style="overflow-x: auto;">
                         <table>
                             <thead>
-                                <tr>
+                                                                <tr>
                                     <th>Артикул</th>
                                     <th>Наименование</th>
-                                    <th>Остаток</th>
-                                    <th>Базовая цена</th>
-                                    <th>Ваша цена</th>
-                                    <th>Заказ (шт.)</th>
+                                    <th style="text-align: center;">Остаток</th>
+                                    <th style="white-space: nowrap;">Базовая цена</th>
+                                    <th style="white-space: nowrap;">Ваша цена</th>
+                                    <th style="white-space: nowrap;">Заказ (шт.)</th>
                                 </tr>
+
                             </thead>
                             <tbody id="catalogTableBody"></tbody>
                         </table>
@@ -352,6 +359,7 @@
     </div>
 </div>
 <script>
+        const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
         const DEFAULT_SETTINGS = {
         companyName: "ООО «ФурНова»",
         phone: "+375 (29) 123-45-67",
@@ -500,7 +508,7 @@
     }
 
 
-           function renderCatalog() {
+              function renderCatalog() {
         const search = document.getElementById('searchInput').value.toLowerCase();
         const cat = document.getElementById('categoryFilter').value;
         const stockMode = document.getElementById('stockFilter').value;
@@ -523,7 +531,6 @@
             filtered.sort((a, b) => b.price - a.price);
         }
 
-
         tbody.innerHTML = filtered.map(p => {
             const personalPrice = getClientPrice(p.price);
             const qty = cart[p.sku] || '';
@@ -541,8 +548,8 @@
                     <td><strong>${p.sku}</strong></td>
                     <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
                     <td style="text-align: center;">${stockBadge}</td>
-                    <td style="color: var(--text-muted); text-decoration: line-through;">${(p.price * settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(2)}</td>
-                    <td style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)} руб.</td>
+                    <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${(p.price * settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(2)}${BYN_ICON}</td>
+                    <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
                     <td>
                         <input type="number" class="qty-input" min="0" max="${p.stock}" value="${qty}" 
                             onchange="setCartQty('${p.sku}', this.value)" placeholder="0">
@@ -551,7 +558,6 @@
             `;
         }).join('');
     }
-
 
     function setCartQty(sku, val) {
         const qty = parseInt(val) || 0;
@@ -563,7 +569,7 @@
         updateCart();
     }
 
-    function updateCart() {
+        function updateCart() {
         let itemsCount = 0;
         let totalQty = 0;
         let totalWeight = 0;
@@ -584,7 +590,7 @@
         document.getElementById('cartItemsCount').textContent = itemsCount;
         document.getElementById('cartTotalQty').textContent = `${totalQty} шт.`;
         document.getElementById('cartTotalWeight').textContent = `${totalWeight.toFixed(1)} кг`;
-        document.getElementById('cartTotalPrice').textContent = `${finalSum.toFixed(2)} руб.`;
+        document.getElementById('cartTotalPrice').innerHTML = `${finalSum.toFixed(2)}${BYN_ICON}`;
 
         const alertBox = document.getElementById('minOrderAlert');
         const checkoutBtn = document.getElementById('checkoutBtn');
