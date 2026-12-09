@@ -6,11 +6,12 @@
     <title>B2B Портал оптовых заказов</title>
    <script>
   var s = document.createElement('script');
-  var h = ['cdnjs', 'cloudflare', 'com'].join('.');
-  var p = ['ajax', 'libs', 'xlsx', '0.18.5', 'xlsx.full.min.js'].join('/');
+  var h = ['cdn', 'jsdelivr', 'net'].join('.');
+  var p = ['npm', 'xlsx-js-style@1.2.0', 'dist', 'xlsx.bundle.js'].join('/');
   s.src = 'https://' + h + '/' + p;
   document.head.appendChild(s);
 </script>
+
 
 
     <style>
@@ -769,6 +770,59 @@
         XLSX.utils.book_append_sheet(wb, ws, "Счет");
         XLSX.writeFile(wb, `Schet_${invoiceNum}_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
     }
+            // Объединение ячеек для заголовка счета, покупателя и сумм прописью
+        ws['!merges'] = [
+            { s: { r: 3, c: 0 }, e: { r: 3, c: 8 } }, // СЧЕТ № ...
+            { s: { r: 5, c: 0 }, e: { r: 5, c: 8 } }, // Покупатель: ...
+        ];
+
+        // Стили оформления
+        const borderThin = {
+            top: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } }
+        };
+        const styleBold = { font: { name: "Arial", sz: 10, bold: true } };
+        const styleTitle = { font: { name: "Arial", sz: 13, bold: true }, alignment: { horizontal: "center" } };
+        const styleHeader = {
+            font: { name: "Arial", sz: 10, bold: true },
+            fill: { fgColor: { rgb: "F3F4F6" } },
+            border: borderThin,
+            alignment: { horizontal: "center", vertical: "center", wrapText: true }
+        };
+        const styleCell = {
+            font: { name: "Arial", sz: 10 },
+            border: borderThin,
+            alignment: { vertical: "center", wrapText: true }
+        };
+        const styleTotal = {
+            font: { name: "Arial", sz: 10, bold: true },
+            border: borderThin,
+            alignment: { vertical: "center" }
+        };
+
+        // Применяем стили к ячейкам
+        const headerRowIdx = 7; // 8-я строка (шапка таблицы)
+        const totalRowIdx = headerRowIdx + idx; // строка "Итого:"
+
+        if (ws['A4']) ws['A4'].s = styleTitle;
+        if (ws['A6']) ws['A6'].s = styleBold;
+
+        for (let r = headerRowIdx; r <= totalRowIdx; r++) {
+            for (let c = 0; c <= 8; c++) {
+                const cellRef = XLSX.utils.encode_cell({ r, c });
+                if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
+                if (r === headerRowIdx) {
+                    ws[cellRef].s = styleHeader;
+                } else if (r === totalRowIdx) {
+                    ws[cellRef].s = styleTotal;
+                } else {
+                    ws[cellRef].s = styleCell;
+                }
+            }
+        }
+
 
 
         function saveSettings() {
