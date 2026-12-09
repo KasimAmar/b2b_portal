@@ -290,6 +290,26 @@
                     </button>
                 </div>
             </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>Мои заказы и активные резервы</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>№ Счета</th>
+                                <th>Дата</th>
+                                <th>Состав заказа</th>
+                                <th>Сумма с НДС</th>
+                                <th>Статус / Срок резерва</th>
+                                <th>Документ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="buyerOrdersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
@@ -610,7 +630,7 @@
 
         let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
 
-    function switchMode(mode) {
+        function switchMode(mode) {
         if (mode === 'admin' && !isAdminAuth) {
             const pass = prompt('Введите пароль администратора для доступа к настройкам:');
             if (pass !== 'zxcv') {
@@ -626,12 +646,16 @@
         if (mode === 'buyer') {
             document.getElementById('buyerView').classList.remove('hidden');
             document.getElementById('adminView').classList.add('hidden');
-            if (currentClient) renderCatalog();
+            if (currentClient) {
+                renderCatalog();
+                renderBuyerOrders();
+            }
         } else {
             document.getElementById('buyerView').classList.add('hidden');
             document.getElementById('adminView').classList.remove('hidden');
         }
     }
+
 
 
     function loginBuyer() {
@@ -658,6 +682,7 @@
         populateCategories();
         renderCatalog();
         updateCart();
+        renderBuyerOrders();
     }
 
     function logoutBuyer() {
@@ -928,6 +953,7 @@
         renderCatalog(false);
         updateCart();
         renderOrdersTable();
+         renderBuyerOrders();
     }
 
 
@@ -987,12 +1013,13 @@
         return fullStr.charAt(0).toUpperCase() + fullStr.slice(1);
     }
 
-        function downloadOrderExcel() {
-        const order = orders.find(o => o.id === currentOrderId);
+            function downloadOrderExcel(orderId = currentOrderId) {
+        const order = orders.find(o => o.id === orderId);
         if (!order) {
             alert('Заказ не найден!');
             return;
         }
+
 
         const months = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
         const now = new Date();
@@ -1108,6 +1135,7 @@
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Счет");
         XLSX.writeFile(wb, `Schet_${order.invoiceNum}_${order.clientName.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
+                    closeOrderModal();
     }
       
       
@@ -1492,7 +1520,52 @@ function renderOrdersTable() {
         showNotice(`Счет № ${order.invoiceNum} отмечен как оплаченный, остатки на складе списаны.`, 'Оплата подтверждена', '✅');
     }
 
-    function cancelOrder(orderId) {
+    function renderBuyerOrders() {
+        const tbody = document.getElementById('buyerOrdersTableBody');
+        if (!tbody || !currentClient) return;
+        const now = Date.now();
+
+        const clientOrders = orders.filter(o => o.clientName === currentClient.name);
+
+        if (clientOrders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">У вас пока нет оформленных заказов</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = clientOrders.map(o => {
+            const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
+            let statusHtml = '';
+
+            if (o.status === 'paid') {
+                statusHtml = '<span class="badge badge-green">Оплачен</span>';
+            } else if (o.status === 'cancelled') {
+                statusHtml = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">Отменен</span>';
+            } else if (o.expiresAt <= now) {
+                statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Срок резерва истек</span>';
+            } else {
+                const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
+                const expDate = new Date(o.expiresAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                statusHtml = `<span class="badge badge-yellow">Резерв до ${expDate} (~${hoursLeft} ч.)</span>`;
+            }
+
+            return `
+                <tr>
+                    <td><strong>№ ${o.invoiceNum}</strong></td>
+                    <td style="font-size: 13px;">${o.date}</td>
+                    <td style="font-size: 13px; max-width: 320px;">${itemsSummary}</td>
+                    <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
+                    <td>${statusHtml}</td>
+                    <td>
+                        <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">
+                            Скачать Excel
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function confirmOrderPaid(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
         if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
