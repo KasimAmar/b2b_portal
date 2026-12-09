@@ -618,11 +618,12 @@
                   let currentPage = 1;
     const ITEMS_PER_PAGE = 20;
 
-    function changePage(page) {
+        function changePage(page) {
         currentPage = page;
         renderCatalog(false);
-        document.getElementById('catalogTableBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
 
     function renderCatalog(resetPage = false) {
         if (resetPage) currentPage = 1;
