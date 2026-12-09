@@ -453,7 +453,19 @@
     }
 
 
+        let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
+
     function switchMode(mode) {
+        if (mode === 'admin' && !isAdminAuth) {
+            const pass = prompt('Введите пароль администратора для доступа к настройкам:');
+            if (pass !== 'zxcv') {
+                if (pass !== null) alert('Неверный пароль!');
+                return; // Остаемся в кабинете покупателя
+            }
+            isAdminAuth = true;
+            sessionStorage.setItem('b2b_admin_auth', 'true');
+        }
+
         document.getElementById('btnModeBuyer').classList.toggle('active', mode === 'buyer');
         document.getElementById('btnModeAdmin').classList.toggle('active', mode === 'admin');
         if (mode === 'buyer') {
@@ -465,6 +477,7 @@
             document.getElementById('adminView').classList.remove('hidden');
         }
     }
+
 
     function loginBuyer() {
         const code = document.getElementById('accessCodeInput').value.trim();
