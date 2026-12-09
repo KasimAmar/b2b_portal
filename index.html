@@ -304,10 +304,14 @@
                 <div class="card">
             <h3>3. Оптовые клиенты и уровни скидок</h3>
             <input type="hidden" id="editClientId" value="">
-            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+                       <div style="display: grid; grid-template-columns: 1.5fr 2fr 1fr 0.8fr 0.8fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
                 <div>
                     <label>Название организации</label>
-                    <input type="text" id="newClientName" placeholder="ООО «Вектор»">
+                    <input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»">
+                </div>
+                <div>
+                    <label>Адрес, УНП, телефон (для счета)</label>
+                    <input type="text" id="newClientRequisites" placeholder="220024, г. Минск, ул. Бабушкина, д.6А...">
                 </div>
                 <div>
                     <label>Код доступа</label>
@@ -315,14 +319,15 @@
                 </div>
                 <div>
                     <label>Скидка (%)</label>
-                    <input type="number" id="newClientDiscount" value="7">
+                    <input type="number" id="newClientDiscount" value="0">
                 </div>
                 <div>
-                    <label>Отсрочка (дней)</label>
+                    <label>Отсрочка (дн.)</label>
                     <input type="number" id="newClientDelay" value="14">
                 </div>
                 <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
+
 
             <table>
                 <thead>
@@ -627,37 +632,144 @@
     function closeOrderModal() {
         document.getElementById('orderModal').style.display = 'none';
     }
+       function sumToWordsByn(amount) {
+        const rub = Math.floor(amount);
+        const kop = Math.round((amount - rub) * 100);
+        const kopStr = String(kop).padStart(2, '0');
+
+        const units = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+        const unitsFem = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+        const teens = ['десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+        const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+        const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+
+        function morph(n, f1, f2, f5) {
+            n = Math.abs(n) % 100;
+            const n1 = n % 10;
+            if (n > 10 && n < 20) return f5;
+            if (n1 > 1 && n1 < 5) return f2;
+            if (n1 === 1) return f1;
+            return f5;
+        }
+
+        function tripletToWords(n, isFem) {
+            let res = [];
+            const h = Math.floor(n / 100);
+            const t = Math.floor((n % 100) / 10);
+            const u = n % 10;
+            if (h > 0) res.push(hundreds[h]);
+            if (t === 1) {
+                res.push(teens[u]);
+            } else {
+                if (t > 1) res.push(tens[t]);
+                if (u > 0) res.push((isFem ? unitsFem : units)[u]);
+            }
+            return res.join(' ');
+        }
+
+        let words = [];
+        if (rub === 0) {
+            words.push('ноль');
+        } else {
+            const mil = Math.floor(rub / 1000000);
+            const tho = Math.floor((rub % 1000000) / 1000);
+            const rem = rub % 1000;
+            if (mil > 0) words.push(tripletToWords(mil, false) + ' ' + morph(mil, 'миллион', 'миллиона', 'миллионов'));
+            if (tho > 0) words.push(tripletToWords(tho, true) + ' ' + morph(tho, 'тысяча', 'тысячи', 'тысяч'));
+            if (rem > 0) words.push(tripletToWords(rem, false));
+        }
+
+        const rubWord = morph(rub, 'рубль', 'рубля', 'рублей');
+        const kopWord = morph(kop, 'копейка', 'копейки', 'копеек');
+        const fullStr = `${words.join(' ').trim()} ${rubWord} ${kopStr} ${kopWord}`;
+        return fullStr.charAt(0).toUpperCase() + fullStr.slice(1);
+    }
+
     function downloadOrderExcel() {
-        const isPrepay = document.getElementById('paymentTerm').value === 'prepay';
-        const mult = 1;
+        let invoiceNum = (parseInt(localStorage.getItem('b2b_invoice_num')) || 32) + 1;
+        localStorage.setItem('b2b_invoice_num', invoiceNum);
+
+        const months = ['Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня', 'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря'];
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()} г.`;
+
+        const buyerInfo = currentClient.requisites 
+            ? `Покупатель: ${currentClient.name}, адрес: ${currentClient.requisites}` 
+            : `Покупатель: ${currentClient.name}`;
 
         const rows = [
-            ["СПЕЦИФИКАЦИЯ ЗАКАЗА"],
-            ["Поставщик:", settings.companyName],
-            ["Покупатель:", currentClient.name],
-            ["Дата:", new Date().toLocaleDateString('ru-RU')],
+            ["ПОСТАВЩИК:"],
+            ["", "", "", settings.companyName],
             [],
-            ["Артикул", "Наименование", "Кол-во (шт)", "Цена за ед. (руб)", "Сумма (руб)", "Вес (кг)"]
+            [`СЧЕТ № ${invoiceNum} от ${dateStr}`],
+            [],
+            [buyerInfo],
+            [],
+            ["№", "Наименование товара", "Единица измерения", "Количество", "Цена, BYN", "Сумма, BYN", "ставка НДС, %", "сумма НДС, BYN", "Всего с НДС, BYN"]
         ];
 
-        let totalSum = 0;
+        let idx = 1;
+        let totalQty = 0;
+        let totalSumNoVat = 0;
+        let totalVat = 0;
+        let totalWithVat = 0;
+
         for (const [sku, qty] of Object.entries(cart)) {
             const prod = products.find(p => p.sku === sku);
             if (!prod) continue;
-            const unitPrice = +(getClientPrice(prod.price) * mult).toFixed(2);
-            const rowSum = +(unitPrice * qty).toFixed(2);
-            totalSum += rowSum;
-            rows.push([prod.sku, prod.name, qty, unitPrice, rowSum, +((prod.weight || 0) * qty).toFixed(2)]);
+
+            const priceNoVat = getClientPrice(prod.price);
+            const sumNoVat = +(priceNoVat * qty).toFixed(2);
+            const vatRate = 20;
+            const vatSum = +(sumNoVat * (vatRate / 100)).toFixed(2);
+            const rowWithVat = +(sumNoVat + vatSum).toFixed(2);
+
+            totalQty += qty;
+            totalSumNoVat = +(totalSumNoVat + sumNoVat).toFixed(2);
+            totalVat = +(totalVat + vatSum).toFixed(2);
+            totalWithVat = +(totalWithVat + rowWithVat).toFixed(2);
+
+            rows.push([
+                idx++,
+                `${prod.sku} ${prod.name}`,
+                prod.unit || "шт.",
+                qty,
+                priceNoVat,
+                sumNoVat,
+                vatRate,
+                vatSum,
+                rowWithVat
+            ]);
         }
 
+        rows.push(["Итого:", "", "", totalQty, "х", totalSumNoVat, "х", totalVat, totalWithVat]);
+        rows.push([`Сумма НДС: ${sumToWordsByn(totalVat)}`]);
         rows.push([]);
-        rows.push(["", "", "", "ИТОГО:", +totalSum.toFixed(2), ""]);
+        rows.push([`Всего к оплате на сумму с НДС: ${sumToWordsByn(totalWithVat)}`]);
+        rows.push([]);
+        rows.push([`ПОСТАВЩИК :  ${settings.companyName}`, "", "", "", "", `ПОКУПАТЕЛЬ :  ${currentClient.name}`]);
+        rows.push([]);
+        rows.push(["/_____________________/__________________", "", "", "", "", "/_____________________/__________________"]);
+        rows.push(["М.П.", "", "", "", "", "М.П."]);
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [
+            { wch: 5 },  // №
+            { wch: 55 }, // Наименование
+            { wch: 14 }, // Ед. изм.
+            { wch: 12 }, // Кол-во
+            { wch: 12 }, // Цена
+            { wch: 14 }, // Сумма
+            { wch: 12 }, // Ставка НДС
+            { wch: 14 }, // Сумма НДС
+            { wch: 16 }  // Всего с НДС
+        ];
+
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Заказ");
-        XLSX.writeFile(wb, `Zakaz_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
+        XLSX.utils.book_append_sheet(wb, ws, "Счет");
+        XLSX.writeFile(wb, `Schet_${invoiceNum}_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
     }
+
 
         function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
@@ -699,10 +811,11 @@
         `).join('');
     }
 
-    function editClient(idx) {
+        function editClient(idx) {
         const c = clients[idx];
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name;
+        document.getElementById('newClientRequisites').value = c.requisites || '';
         document.getElementById('newClientCode').value = c.code;
         document.getElementById('newClientDiscount').value = c.discount;
         document.getElementById('newClientDelay').value = c.delayDays;
@@ -712,6 +825,7 @@
     function addClient() {
         const editId = document.getElementById('editClientId').value;
         const name = document.getElementById('newClientName').value.trim();
+        const requisites = document.getElementById('newClientRequisites').value.trim();
         const code = document.getElementById('newClientCode').value.trim();
         const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
         const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
@@ -721,13 +835,13 @@
             return;
         }
 
+        const clientObj = { id: editId ? Number(editId) : Date.now(), name, requisites, code, discount, delayDays };
+
         if (editId) {
             const idx = clients.findIndex(c => String(c.id) === String(editId));
-            if (idx >= 0) {
-                clients[idx] = { id: clients[idx].id, name, code, discount, delayDays };
-            }
+            if (idx >= 0) clients[idx] = clientObj;
         } else {
-            clients.push({ id: Date.now(), name, code, discount, delayDays });
+            clients.push(clientObj);
         }
 
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
@@ -735,9 +849,11 @@
         
         document.getElementById('editClientId').value = '';
         document.getElementById('newClientName').value = '';
+        document.getElementById('newClientRequisites').value = '';
         document.getElementById('newClientCode').value = '';
         document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
+
 
 
     function deleteClient(idx) {
