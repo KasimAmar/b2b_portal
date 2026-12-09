@@ -664,12 +664,19 @@
             return;
         }
 
-        const imported = [];
+               const imported = [];
         for (let i = 1; i < rawExcelRows.length; i++) {
             const r = rawExcelRows[i];
             if (!r[idxName] || r[idxPrice] === undefined) continue;
+            
+            // Пропускаем строку заголовков таблицы, если в ней написано "Артикул" или "Наименование"
+            const skuText = String(r[idxSku] || '').trim().toLowerCase();
+            const nameText = String(r[idxName] || '').trim().toLowerCase();
+            if (skuText === 'артикул' || nameText === 'наименование') continue;
+
             const cleanPrice = parseFloat(String(r[idxPrice]).replace(/[^\d.,]/g, '').replace(',', '.'));
             if (isNaN(cleanPrice)) continue;
+
 
             imported.push({
                 sku: String(r[idxSku] || `ART-${i}`),
