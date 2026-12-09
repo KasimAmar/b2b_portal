@@ -124,12 +124,24 @@
 
             <div class="buyer-layout">
                 <div class="card">
-                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog()">
-                        <select id="categoryFilter" style="max-width: 220px;" onchange="renderCatalog()">
+                                       <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog()" style="flex: 2; min-width: 200px;">
+                        <select id="categoryFilter" style="flex: 1; min-width: 160px;" onchange="renderCatalog()">
                             <option value="">Все категории</option>
                         </select>
+                        <select id="stockFilter" style="flex: 1; min-width: 150px;" onchange="renderCatalog()">
+                            <option value="all">Все товары</option>
+                            <option value="in_stock">В наличии (> 0)</option>
+                            <option value="low">Мало (1–10)</option>
+                            <option value="out">Нет в наличии (0)</option>
+                        </select>
+                        <select id="priceSort" style="flex: 1; min-width: 150px;" onchange="renderCatalog()">
+                            <option value="default">Сортировка цены</option>
+                            <option value="asc">Сначала дешевле ↑</option>
+                            <option value="desc">Сначала дороже ↓</option>
+                        </select>
                     </div>
+
                     <div style="overflow-x: auto;">
                         <table>
                             <thead>
@@ -488,16 +500,29 @@
     }
 
 
-       function renderCatalog() {
+           function renderCatalog() {
         const search = document.getElementById('searchInput').value.toLowerCase();
         const cat = document.getElementById('categoryFilter').value;
+        const stockMode = document.getElementById('stockFilter').value;
+        const sortMode = document.getElementById('priceSort').value;
         const tbody = document.getElementById('catalogTableBody');
 
-        const filtered = products.filter(p => {
+        let filtered = products.filter(p => {
             const matchText = p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search);
             const matchCat = !cat || p.category === cat;
-            return matchText && matchCat;
+            let matchStock = true;
+            if (stockMode === 'in_stock') matchStock = p.stock > 0;
+            else if (stockMode === 'low') matchStock = p.stock > 0 && p.stock <= 10;
+            else if (stockMode === 'out') matchStock = p.stock === 0;
+            return matchText && matchCat && matchStock;
         });
+
+        if (sortMode === 'asc') {
+            filtered.sort((a, b) => a.price - b.price);
+        } else if (sortMode === 'desc') {
+            filtered.sort((a, b) => b.price - a.price);
+        }
+
 
         tbody.innerHTML = filtered.map(p => {
             const personalPrice = getClientPrice(p.price);
