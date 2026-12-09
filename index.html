@@ -1565,7 +1565,7 @@ function renderOrdersTable() {
         }).join('');
     }
 
-    function confirmOrderPaid(orderId) {
+        function cancelOrder(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) return;
         if (!confirm(`Снять резерв по счету № ${order.invoiceNum}? Товары сразу вернутся в продажу.`)) return;
