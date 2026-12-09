@@ -198,6 +198,15 @@
                 <div class="form-group">
                     <label>Минимальная сумма оптового заказа (руб.)</label>
                     <input type="number" id="adminMinOrder">
+                                    <div class="form-group">
+                    <label>Курс EUR НБРБ (BYN) + надбавка (%)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000">
+                        <input type="number" step="0.1" id="adminRateMarkup" value="3" style="max-width: 90px;" title="Надбавка к курсу %">
+                        <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить с сайта НБРБ">↻ НБРБ</button>
+                    </div>
+                </div>
+
                 </div>
                 <div class="form-group">
                     <label>Логотип компании (PNG/JPG)</label>
@@ -280,12 +289,15 @@
     </div>
 </div>
 <script>
-    const DEFAULT_SETTINGS = {
-        companyName: "ООО «ТехноОпт Трейд»",
+        const DEFAULT_SETTINGS = {
+        companyName: "ООО «ФурНова»",
         phone: "+375 (29) 123-45-67",
         minOrder: 500,
+        eurRate: 3.50,
+        rateMarkup: 3,
         logo: ""
     };
+
 
     const DEFAULT_CLIENTS = [
         { id: 1, name: "ООО «СтройМаркет Плюс»", code: "1111", discount: 10, delayDays: 14 },
@@ -317,15 +329,35 @@
     let cart = {};
     let rawExcelRows = [];
 
-    function init() {
+       function init() {
         applySettingsToUI();
         renderClientsTable();
         populateCategories();
+        fetchNbrbRate(false);
+    }
+
+    async function fetchNbrbRate(manualAlert) {
+        try {
+            const resp = await fetch('https://nbrb.by');
+            const data = await resp.json();
+            if (data && data.Cur_OfficialRate) {
+                settings.eurRate = data.Cur_OfficialRate;
+                localStorage.setItem('b2b_settings', JSON.stringify(settings));
+                applySettingsToUI();
+                if (currentClient) { renderCatalog(); updateCart(); }
+                if (manualAlert) alert(`Курс НБРБ обновлен: 1 EUR = ${settings.eurRate} BYN (с учетом +${settings.rateMarkup}%: ${(settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(4)} BYN)`);
+            }
+        } catch (e) {
+            if (manualAlert) alert('Не удалось получить курс с сайта НБРБ. Проверьте интернет или введите курс вручную.');
+        }
     }
 
     function applySettingsToUI() {
         document.getElementById('headerCompanyName').textContent = settings.companyName;
-        document.getElementById('headerPhone').textContent = settings.phone ? `Тел: ${settings.phone}` : '';
+        const effectiveRate = (settings.eurRate * (1 + (settings.rateMarkup || 0) / 100)).toFixed(4);
+        const rateInfo = ` | Курс расчета: ${effectiveRate} BYN/EUR`;
+        document.getElementById('headerPhone').textContent = (settings.phone ? `Тел: ${settings.phone}` : '') + rateInfo;
+        
         const logoImg = document.getElementById('headerLogo');
         if (settings.logo) {
             logoImg.src = settings.logo;
@@ -336,7 +368,10 @@
         document.getElementById('adminCompanyName').value = settings.companyName;
         document.getElementById('adminPhone').value = settings.phone;
         document.getElementById('adminMinOrder').value = settings.minOrder;
+        document.getElementById('adminEurRate').value = settings.eurRate || 3.50;
+        document.getElementById('adminRateMarkup').value = settings.rateMarkup ?? 3;
     }
+
 
     function switchMode(mode) {
         document.getElementById('btnModeBuyer').classList.toggle('active', mode === 'buyer');
@@ -391,10 +426,13 @@
             cats.map(c => `<option value="${c}">${c}</option>`).join('');
     }
 
-    function getClientPrice(basePrice) {
+        function getClientPrice(basePriceEur) {
         const discount = currentClient ? currentClient.discount : 0;
-        return +(basePrice * (1 - discount / 100)).toFixed(2);
+        const rate = (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100);
+        const priceByn = basePriceEur * rate;
+        return +(priceByn * (1 - discount / 100)).toFixed(2);
     }
+
 
     function renderCatalog() {
         const search = document.getElementById('searchInput').value.toLowerCase();
@@ -419,7 +457,8 @@
                     <td><strong>${p.sku}</strong></td>
                     <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
                     <td>${stockBadge}</td>
-                    <td style="color: var(--text-muted); text-decoration: line-through;">${p.price.toFixed(2)}</td>
+                    <td style="color: var(--text-muted); text-decoration: line-through;">${(p.price * settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(2)}</td>
+
                     <td style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)} руб.</td>
                     <td>
                         <input type="number" class="qty-input" min="0" max="${p.stock}" value="${qty}" 
@@ -530,14 +569,17 @@
         XLSX.writeFile(wb, `Zakaz_${currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
     }
 
-    function saveSettings() {
+        function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
         settings.phone = document.getElementById('adminPhone').value;
         settings.minOrder = parseFloat(document.getElementById('adminMinOrder').value) || 0;
+        settings.eurRate = parseFloat(document.getElementById('adminEurRate').value) || 3.50;
+        settings.rateMarkup = parseFloat(document.getElementById('adminRateMarkup').value) || 0;
         localStorage.setItem('b2b_settings', JSON.stringify(settings));
         applySettingsToUI();
-        alert('Настройки компании сохранены!');
+        alert('Настройки компании и курс валюты сохранены!');
     }
+
 
     function handleLogoUpload(e) {
         const file = e.target.files[0];
