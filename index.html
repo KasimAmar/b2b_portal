@@ -140,6 +140,9 @@
         body.crm-redesigned #buyerView .buyer-layout>.card{min-width:0}
         body.crm-redesigned #buyerView .cart-panel{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
         body.crm-redesigned #buyerView #searchInput{min-width:190px}
+        body.crm-redesigned #buyerView select{-webkit-appearance:menulist;appearance:menulist;cursor:pointer}
+
+        body.crm-redesigned #buyerView #searchInput{min-width:190px}
         .crm-admin-number{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#eaf2ff;color:#1769e8;font-weight:800;margin-right:10px}.crm-admin-number.green{background:#e5f8ef;color:#07945e}.crm-admin-number.purple{background:#f0eaff;color:#8156d8}
         .crm-admin-section-title{display:flex;align-items:center;gap:4px}
         body.crm-redesigned .hidden{display:none!important}
@@ -194,21 +197,20 @@
                 </div>
             </div>
 
-            <div class="buyer-layout">
-
+                       <div class="buyer-layout">
                 <div class="card">
-                    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; position: relative; z-index: 10;">
-                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog(true)" style="flex: 2; min-width: 200px;">
-                        <select id="categoryFilter" style="flex: 1; min-width: 160px;" onchange="renderCatalog(true)">
+                    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog(true)" style="flex: 2; min-width: 220px;">
+                        <select id="categoryFilter" onchange="renderCatalog(true)" style="flex: 1; min-width: 160px;">
                             <option value="">Все категории</option>
                         </select>
-                        <select id="stockFilter" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
+                        <select id="stockFilter" onchange="renderCatalog(true)" style="flex: 1; min-width: 160px;">
                             <option value="all">Все товары</option>
                             <option value="in_stock">В наличии (> 0)</option>
                             <option value="low">Мало (1–10)</option>
                             <option value="out">Нет в наличии (0)</option>
                         </select>
-                        <select id="priceSort" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
+                        <select id="priceSort" onchange="renderCatalog(true)" style="flex: 1; min-width: 160px;">
                             <option value="default">Сортировка цены</option>
                             <option value="asc">Сначала дешевле ↑</option>
                             <option value="desc">Сначала дороже ↓</option>
@@ -2159,8 +2161,8 @@
             };
             const crumb = document.getElementById('crmCrumb');
             if (crumb) crumb.textContent = labels[page] || 'CRM';
-            if (page === 'buyer-home') updateStats();
-            if (page === 'buyer-catalog') { populateCategories(); renderCatalog(false); }
+                       if (page === 'buyer-home') updateStats();
+            if (page === 'buyer-catalog') renderCatalog(false);
             if (page === 'admin-clients') renderClientsTable();
             if (page === 'admin-journal') renderOrdersTable();
         }
