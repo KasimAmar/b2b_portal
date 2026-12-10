@@ -1221,6 +1221,30 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             select.value = previousValue;
         }
     }
+    function getClientPrice(basePriceEur) {
+        const discount = currentClient ? currentClient.discount : 0;
+        const rate = (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100);
+        const priceByn = basePriceEur * rate;
+        return +(priceByn * (1 - discount / 100)).toFixed(2);
+    }
+
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 20;
+
+    function changePage(page) {
+        currentPage = page;
+        renderCatalog(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let catalogSearchTimer = null;
+    function scheduleCatalogRender() {
+        if (catalogSearchTimer) clearTimeout(catalogSearchTimer);
+        catalogSearchTimer = setTimeout(() => {
+            catalogSearchTimer = null;
+            renderCatalog(true);
+        }, 180);
+    }
 
     function renderCatalog(resetPage = false) {
         if (resetPage) currentPage = 1;
