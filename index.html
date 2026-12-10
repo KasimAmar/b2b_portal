@@ -187,10 +187,15 @@
                     Вы вошли как: <strong id="clientNameDisplay"></strong> 
                     <span class="badge badge-green" id="clientDiscountDisplay"></span>
                 </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <button class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>
                     <button class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>
+                    <button class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>
+                </div>
+            </div>
+
             <div class="buyer-layout">
+
                 <div class="card">
                     <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; position: relative; z-index: 10;">
                         <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog(true)" style="flex: 2; min-width: 200px;">
