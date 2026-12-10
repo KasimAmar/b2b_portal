@@ -1028,9 +1028,26 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             <head>
                 <meta charset="UTF-8">
                 <title>Прайс-лист ${settings.companyName} — ${currentClient.name}</title>
-                <style>
-                    @page { size: A4 portrait; margin: 10mm; }
-                    body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 0; padding: 0; }
+                                <style>
+                    @page {
+                        size: A4 portrait;
+                        margin: 12mm 14mm;
+                    }
+                    * {
+                        box-sizing: border-box;
+                    }
+                    body {
+                        font-family: Arial, sans-serif;
+                        font-size: 11px;
+                        color: #000;
+                        margin: 0;
+                        padding: 12mm 14mm;
+                    }
+                    @media print {
+                        body {
+                            padding: 0;
+                        }
+                    }
                     .header-info { margin-bottom: 12px; line-height: 1.4; font-size: 11px; }
                     .header-info a { color: #1e40af; }
                     .title { text-align: center; font-size: 14px; font-weight: bold; margin: 10px 0 4px; }
@@ -1041,6 +1058,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
                     thead { display: table-header-group; }
                     tr { page-break-inside: avoid; }
                 </style>
+
             </head>
             <body>
                 <div class="header-info">
