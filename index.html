@@ -172,7 +172,8 @@ body.crm-redesigned>header{display:none!important}
 body.crm-redesigned .container{max-width:none;width:auto;margin:0;padding:24px 28px 48px;}
 .crm-sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:linear-gradient(180deg,#142342 0%,#1b2e52 100%);color:#eaf0ff;padding:22px 14px;display:flex;flex-direction:column;z-index:500;box-shadow:8px 0 28px rgba(18,34,65,.08)}
 .crm-brand{height:82px;display:flex;align-items:center;gap:12px;padding:0 12px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:20px}
-.crm-brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#3485ff,#155bd1);display:grid;place-items:center;color:#fff;font-size:21px;font-weight:800;box-shadow:0 8px 20px #0b54c966}
+.crm-brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#3485ff,#155bd1);display:grid;place-items:center;color:#fff;font-size:21px;font-weight:800;box-shadow:0 8px 20px #0b54c966;overflow:hidden;flex-shrink:0}
+.crm-brand-mark img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
 .crm-brand strong{font-size:20px;letter-spacing:.3px}.crm-brand small{display:block;color:#9eacc8;font-size:11px;margin-top:3px}
 .crm-nav-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#8292b1;padding:12px 13px 8px;text-transform:uppercase}
 .crm-nav{display:flex;flex-direction:column;gap:6px}.crm-nav button{width:100%;border:0;background:transparent;color:#c5d0e5;border-radius:11px;padding:12px 13px;display:flex;align-items:center;gap:12px;text-align:left;font-size:14px;font-weight:600;cursor:pointer;transition:.18s}
@@ -832,6 +833,29 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         } else {
             logoImg.style.display = 'none';
         }
+                       const logoImg = document.getElementById('headerLogo');
+        if (settings.logo) {
+            logoImg.src = settings.logo;
+            logoImg.style.display = 'block';
+        } else {
+            logoImg.style.display = 'none';
+        }
+
+        // === ВСТАВИТЬ ЭТОТ БЛОК ===
+        const sideBrandMark = document.querySelector('.crm-brand-mark');
+        const sideBrandTitle = document.querySelector('.crm-brand strong');
+        if (sideBrandMark) {
+            sideBrandMark.innerHTML = settings.logo 
+                ? `<img src="${settings.logo}" alt="Лого">` 
+                : (settings.companyName || 'C').charAt(0).toUpperCase();
+        }
+        if (sideBrandTitle && settings.companyName) {
+            sideBrandTitle.textContent = settings.companyName;
+        }
+        // ===========================
+
+        document.getElementById('adminCompanyName').value = settings.companyName;
+
         document.getElementById('adminCompanyName').value = settings.companyName;
         document.getElementById('adminPhone').value = settings.phone;
         if (document.getElementById('adminLegalAddress')) document.getElementById('adminLegalAddress').value = settings.legalAddress || '';
@@ -2484,8 +2508,10 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
     const obs=new MutationObserver(updateStats);['buyerOrdersTableBody','cartItemsCount','clientNameDisplay','clientDiscountDisplay'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true});});
     setMode('buyer');
 
-    if(dashboard&&login&&!login.classList.contains('hidden'))dashboard.style.display='none';
+       if(dashboard&&login&&!login.classList.contains('hidden'))dashboard.style.display='none';
     const loginBtn=document.querySelector('#loginBox button');if(loginBtn)loginBtn.addEventListener('click',()=>setTimeout(()=>{if(login.classList.contains('hidden')){if(dashboard)dashboard.style.display='block';updateStats();}},150));
+    
+    if (typeof applySettingsToUI === 'function') applySettingsToUI();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initModernCRM);else initModernCRM();
 })();
