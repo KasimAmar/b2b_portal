@@ -13,17 +13,18 @@
     </script>
     <style>
         :root {
-            --primary: #1e40af;
-            --primary-hover: #1d4ed8;
-            --bg: #f3f4f6;
+            --primary: #1769e8;
+            --primary-hover: #0f55c5;
+            --bg: #f1f4fa;
             --card: #ffffff;
-            --text: #1f2937;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --success: #059669;
-            --danger: #dc2626;
+            --text: #111b35;
+            --text-muted: #748099;
+            --border: #e6ebf3;
+            --success: #07945e;
+            --danger: #dc3545;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        html { scroll-behavior: smooth; }
         body { margin: 0; background: var(--bg); color: var(--text); }
         header {
             background: var(--card); border-bottom: 1px solid var(--border);
@@ -39,76 +40,45 @@
         }
         .mode-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .container { max-width: 1760px; width: 100%; margin: 20px auto; padding: 0 24px; }
-        .card { background: var(--card); border-radius: 8px; padding: 20px; border: 1px solid var(--border); margin-bottom: 20px; }
-        h2, h3 { margin-top: 0; }
+        .card { background: var(--card); border-radius: 16px; padding: 20px; border: 1px solid #e7ecf4; margin-bottom: 16px; box-shadow: 0 5px 18px rgba(24,44,77,.045); }
+        h2, h3 { margin-top: 0; color: #14203c; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .form-group { margin-bottom: 12px; }
         label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-muted); }
         input, select {
-            width: 100%; padding: 8px 12px; border: 1px solid var(--border);
-            border-radius: 6px; font-size: 14px;
+            width: 100%; padding: 9px 12px; border: 1px solid #dfe6f0;
+            border-radius: 9px; font-size: 14px; min-height: 39px; background: #fff; color: #1b2944;
         }
+        input:focus, select:focus { outline: 3px solid #1769e81c; border-color: #78a9f6; }
         .btn {
-            background: var(--primary); color: white; border: none; padding: 10px 18px;
-            border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
+            background: var(--primary); color: white; border: none; padding: 10px 16px;
+            border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 14px; transition: .18s;
         }
         .btn:hover { background: var(--primary-hover); }
         .btn:disabled { background: #9ca3af; cursor: not-allowed; }
-        .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+        .btn-outline { background: white; color: #1764d5; border: 1px solid #cbd9ee; }
         .btn-danger { background: var(--danger); }
         .btn-success { background: var(--success); }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-        th { background: #f9fafb; font-weight: 600; color: var(--text-muted); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+        th, td { text-align: left; padding: 12px 13px; border-bottom: 1px solid #edf0f5; }
+        th { background: #f3f6fb; font-weight: 700; color: #65728a; border-bottom: 1px solid #e5eaf2; white-space: nowrap; }
+        tbody tr:hover { background: #f8faff; }
         .qty-input { width: 80px; text-align: center; padding: 6px; }
         .price-cell { white-space: nowrap; }
-        .byn-sign {
-            display: inline-block; width: 0.62em; height: 0.75em;
-            vertical-align: -0.05em; margin-left: 3px;
-        }
-        .badge {
-            padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
-            display: inline-block; white-space: nowrap; text-align: center;
-        }
+        .byn-sign { display: inline-block; width: 0.62em; height: 0.75em; vertical-align: -0.05em; margin-left: 3px; }
+        .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; white-space: nowrap; text-align: center; }
         .badge-green { background: #d1fae5; color: #065f46; }
         .badge-yellow { background: #fef3c7; color: #92400e; }
-        .buyer-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 20px; align-items: start; }
-        .cart-panel { position: sticky; top: 80px; }
+        .buyer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+        .buyer-layout > .card { min-width: 0; }
+        .cart-panel { position: sticky; top: 20px; }
         .cart-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
         .cart-total { font-size: 18px; font-weight: 700; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
         .alert-box { background: #fef2f2; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 13px; margin: 12px 0; }
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-            align-items: center; justify-content: center; z-index: 200;
-        }
-        .modal-content { background: white; padding: 24px; border-radius: 8px; max-width: 700px; width: 95%; max-height: 90vh; overflow-y: auto; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 600; }
+        .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 700px; width: 95%; max-height: 90vh; overflow-y: auto; }
         .hidden { display: none !important; }
-        @media (max-width: 900px) {
-            .buyer-layout { grid-template-columns: 1fr; }
-            .cart-panel { position: static; }
-        }
-        @media (max-width: 640px) {
-            header { flex-direction: column; gap: 10px; padding: 12px; text-align: center; }
-            .brand { flex-direction: column; gap: 4px; font-size: 16px; }
-            .mode-switch { width: 100%; }
-            .mode-btn { flex: 1; padding: 8px 6px; font-size: 13px; }
-            .container { margin: 12px auto; padding: 0 10px; }
-            .card { padding: 14px; margin-bottom: 14px; }
-            .grid-2, .grid-3, #adminView [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
-            #catalogBox > .card:first-child { flex-direction: column; align-items: flex-start !important; gap: 10px; }
-            #catalogBox > .card:first-child .btn { width: 100%; }
-            th, td { padding: 8px 6px; font-size: 13px; }
-            .qty-input { width: 64px; padding: 8px 4px; font-size: 16px; }
-            .modal-content { padding: 16px; }
-            .modal-content > div:last-child { flex-direction: column; }
-            .modal-content .btn { width: 100%; }
-        }
-    </style>
-    <style>
-        :root { --primary:#1769e8; --primary-hover:#0f55c5; --bg:#f2f5fb; --card:#fff; --text:#111b35; --text-muted:#748099; --border:#e6ebf3; --success:#07945e; --danger:#dc3545; }
-        html { scroll-behavior: smooth; }
-        body { background: #f1f4fa; color: #111b35; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body.crm-redesigned { min-height: 100vh; padding-left: 252px; }
         body.crm-redesigned > header { display: none !important; }
         body.crm-redesigned .container { max-width: none; width: auto; margin: 0; padding: 24px 28px 48px; }
@@ -133,9 +103,7 @@
         .crm-breadcrumb { color: #7b879e; font-size: 13px; }
         .crm-breadcrumb strong { color: #17233f; font-size: 15px; margin-left: 10px; }
         .crm-top-actions { display: flex; gap: 9px; align-items: center; }
-        .crm-top-actions .btn { border-radius: 10px !important; }
         .crm-dashboard-banner { position: relative; overflow: hidden; border-radius: 18px; padding: 25px 30px; margin: 0 0 18px; background: linear-gradient(105deg, #163d7b 0%, #2469c8 58%, #8ab8ed 100%); color: #fff; min-height: 126px; display: flex; align-items: center; box-shadow: 0 12px 28px #245eaa22; }
-        .crm-dashboard-banner:after { content: ""; position: absolute; width: 310px; height: 310px; border-radius: 50%; right: 5%; top: -190px; border: 1px solid #ffffff35; box-shadow: 0 0 0 28px #ffffff0b, 0 0 0 58px #ffffff09; }
         .crm-banner-avatar { width: 62px; height: 62px; border-radius: 50%; background: #ffffffdf; color: #2d5b9b; display: grid; place-items: center; font-size: 28px; margin-right: 18px; z-index: 1; }
         .crm-dashboard-banner h1 { font-size: 25px; margin: 0 0 5px; }
         .crm-dashboard-banner p { margin: 0; color: #d9e8ff; font-size: 14px; }
@@ -151,31 +119,10 @@
         .crm-quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .crm-quick-actions button { border: 1px solid #e3eaf5; background: #f7faff; border-radius: 12px; padding: 14px 10px; color: #175fc9; font-weight: 700; cursor: pointer; transition: .18s; }
         .crm-quick-actions button:hover { background: #eaf2ff; transform: translateY(-1px); }
-        .crm-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 15px; }
-        .crm-section-heading h2 { font-size: 18px; margin: 0; color: #14203c; }
-        .crm-section-heading p { margin: 4px 0 0; color: #8390a5; font-size: 12px; }
-        body.crm-redesigned .card { background: #fff; border: 1px solid #e7ecf4; border-radius: 16px; box-shadow: 0 5px 18px rgba(24,44,77,.045); padding: 20px; margin-bottom: 16px; }
-        body.crm-redesigned h3 { color: #14203c; font-size: 17px; font-weight: 750; letter-spacing: -.2px; }
-        body.crm-redesigned input, body.crm-redesigned select, body.crm-redesigned textarea { border: 1px solid #dfe6f0 !important; border-radius: 9px !important; background: #fff !important; min-height: 39px; padding: 9px 12px !important; color: #1b2944; box-shadow: 0 1px 2px #172b4d08; }
-        body.crm-redesigned input:focus, body.crm-redesigned select:focus, body.crm-redesigned textarea:focus { outline: 3px solid #1769e81c; border-color: #78a9f6 !important; }
-        body.crm-redesigned .btn { border-radius: 9px !important; padding: 10px 15px; font-weight: 700; box-shadow: none; transition: .18s; }
-        body.crm-redesigned .btn:not(.btn-outline):not(.btn-danger):not(.btn-success) { background: #1769e8; }
-        body.crm-redesigned .btn-outline { border: 1px solid #cbd9ee !important; color: #1764d5 !important; background: #fff !important; }
-        body.crm-redesigned .btn-success { background: #079767 !important; }
-        body.crm-redesigned .btn-danger { background: #dc3545 !important; }
-        body.crm-redesigned table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
-        body.crm-redesigned th { background: #f3f6fb; color: #65728a; font-weight: 700; padding: 12px 13px; border-bottom: 1px solid #e5eaf2; white-space: nowrap; }
-        body.crm-redesigned td { padding: 12px 13px; border-bottom: 1px solid #edf0f5; color: #26334d; }
-        body.crm-redesigned tbody tr:hover { background: #f8faff; }
-        body.crm-redesigned .badge { border-radius: 999px; padding: 5px 10px; font-weight: 700; }
-        body.crm-redesigned #buyerView .buyer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
-        body.crm-redesigned #buyerView .buyer-layout > .card { min-width: 0; }
-        body.crm-redesigned #buyerView .cart-panel { position: sticky; top: 20px; }
         .crm-admin-number { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #eaf2ff; color: #1769e8; font-weight: 800; margin-right: 10px; }
         .crm-admin-number.green { background: #e5f8ef; color: #07945e; }
         .crm-admin-number.purple { background: #f0eaff; color: #8156d8; }
         .crm-admin-section-title { display: flex; align-items: center; gap: 4px; }
-        body.crm-redesigned .hidden { display: none !important; }
         .crm-pages { display: block; width: 100%; }
         .crm-page { display: none; }
         .crm-page.is-current { display: block; }
@@ -188,11 +135,8 @@
         .crm-admin-overview button span { font-size: 23px; color: #1769e8; background: #edf4ff; border-radius: 11px; width: 42px; height: 42px; display: grid; place-items: center; }
         .crm-admin-overview button strong { font-size: 16px; color: #14203c; }
         .crm-admin-overview button small { font-size: 12px; color: #7c879b; }
-        .crm-page .card { margin-bottom: 16px; }
-        #crmBuyerDashboard { margin-bottom: 16px; }
-        #buyerView select, #adminView select { min-width: 140px; max-width: 100%; text-overflow: ellipsis; }
         @media(max-width: 1100px) { body.crm-redesigned { padding-left: 218px; } .crm-sidebar { width: 218px; } .crm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } body.crm-redesigned #buyerView .buyer-layout { grid-template-columns: 1fr; } }
-        @media(max-width: 720px) { body.crm-redesigned { padding-left: 0; padding-bottom: 72px; } .crm-sidebar { inset: auto 0 0; width: 100%; height: 66px; padding: 6px 8px; flex-direction: row; align-items: center; justify-content: center; } .crm-brand, .crm-nav-label, .crm-sidebar-spacer, .crm-user { display: none; } .crm-nav { width: 100%; display: flex; flex-direction: row; justify-content: space-around; gap: 4px; } .crm-nav button { width: auto; flex: 1; justify-content: center; flex-direction: column; gap: 3px; padding: 7px 3px; font-size: 10px; } .crm-nav .nav-ico { font-size: 16px; } body.crm-redesigned .container { padding: 14px 12px 30px; } .crm-top-actions { display: none; } .crm-dashboard-banner { padding: 19px 17px; min-height: 110px; } .crm-dashboard-banner h1 { font-size: 20px; } .crm-banner-chip { display: none; } .crm-stats { gap: 9px; } .crm-quick-actions, .crm-admin-overview { grid-template-columns: 1fr; } }
+        @media(max-width: 720px) { body.crm-redesigned { padding-left: 0; padding-bottom: 72px; } .crm-sidebar { inset: auto 0 0; width: 100%; height: 66px; padding: 6px 8px; flex-direction: row; align-items: center; justify-content: center; } .crm-brand, .crm-nav-label, .crm-sidebar-spacer, .crm-user { display: none; } .crm-nav { width: 100%; display: flex; flex-direction: row; justify-content: space-around; gap: 4px; } .crm-nav button { width: auto; flex: 1; justify-content: center; flex-direction: column; gap: 3px; padding: 7px 3px; font-size: 10px; } .crm-nav .nav-ico { font-size: 16px; } body.crm-redesigned .container { padding: 14px 12px 30px; } .crm-top-actions { display: none; } .crm-stats { gap: 9px; } .crm-quick-actions, .crm-admin-overview { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -233,17 +177,17 @@
             <div class="buyer-layout">
                 <div class="card">
                     <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
-                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." oninput="renderCatalog(true)" style="flex: 2; min-width: 200px;">
-                        <select id="categoryFilter" style="flex: 1; min-width: 160px;" onchange="renderCatalog(true)">
+                        <input type="text" id="searchInput" placeholder="Поиск по артикулу или названию..." style="flex: 2; min-width: 200px;">
+                        <select id="categoryFilter" style="flex: 1; min-width: 160px;">
                             <option value="">Все категории</option>
                         </select>
-                        <select id="stockFilter" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
+                        <select id="stockFilter" style="flex: 1; min-width: 150px;">
                             <option value="all">Все товары</option>
                             <option value="in_stock">В наличии (> 0)</option>
                             <option value="low">Мало (1–10)</option>
                             <option value="out">Нет в наличии (0)</option>
                         </select>
-                        <select id="priceSort" style="flex: 1; min-width: 150px;" onchange="renderCatalog(true)">
+                        <select id="priceSort" style="flex: 1; min-width: 150px;">
                             <option value="default">Сортировка цены</option>
                             <option value="asc">Сначала дешевле ↑</option>
                             <option value="desc">Сначала дороже ↓</option>
@@ -322,7 +266,6 @@
             </div>
         </div>
     </div>
-
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
     <div id="adminView" class="hidden">
         <div class="card">
@@ -332,51 +275,27 @@
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 16px;">
                 <div class="grid-2">
-                    <div class="form-group">
-                        <label>Название вашей компании</label>
-                        <input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'">
-                    </div>
-                    <div class="form-group">
-                        <label>Юридический адрес (для прайса и счетов)</label>
-                        <input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ...">
-                    </div>
-                    <div class="form-group">
-                        <label>УНП компании</label>
-                        <input type="text" id="adminUnp" placeholder="190000000">
-                    </div>
-                    <div class="form-group">
-                        <label>Сайт компании</label>
-                        <input type="text" id="adminWebsite" placeholder="www.furnova.by">
-                    </div>
-                    <div class="form-group">
-                        <label>Телефон отдела продаж</label>
-                        <input type="text" id="adminPhone" placeholder="+375 29 1234567">
-                    </div>
-                    <div class="form-group">
-                        <label>Минимальная сумма оптового заказа (руб.)</label>
-                        <input type="number" id="adminMinOrder" placeholder="0">
-                    </div>
+                    <div class="form-group"><label>Название вашей компании</label><input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'"></div>
+                    <div class="form-group"><label>Юридический адрес (для прайса и счетов)</label><input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ..."></div>
+                    <div class="form-group"><label>УНП компании</label><input type="text" id="adminUnp" placeholder="190000000"></div>
+                    <div class="form-group"><label>Сайт компании</label><input type="text" id="adminWebsite" placeholder="www.furnova.by"></div>
+                    <div class="form-group"><label>Телефон отдела продаж</label><input type="text" id="adminPhone" placeholder="+375 29 1234567"></div>
+                    <div class="form-group"><label>Минимальная сумма оптового заказа (руб.)</label><input type="number" id="adminMinOrder" placeholder="0"></div>
                 </div>
                 <div class="grid-2">
-                    <div class="form-group">
-                        <label>Срок резерва по счету (часов)</label>
-                        <input type="number" id="adminReserveHours" value="48" min="1" max="720">
-                    </div>
+                    <div class="form-group"><label>Срок резерва по счету (часов)</label><input type="number" id="adminReserveHours" value="48" min="1" max="720"></div>
                     <div class="form-group">
                         <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
                         <div style="display: flex; gap: 8px; align-items: stretch;">
                             <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
                             <div style="position: relative; width: 95px; flex-shrink: 0;">
-                                <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" title="Процент надбавки к курсу НБРБ" style="padding-right: 24px;">
+                                <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" style="padding-right: 24px;">
                                 <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
                             </div>
-                            <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить курс с сайта НБРБ" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
+                            <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label>Логотип компании (PNG/JPG)</label>
-                        <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)">
-                    </div>
+                    <div class="form-group"><label>Логотип компании (PNG/JPG)</label><input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)"></div>
                 </div>
                 <button type="button" class="btn" onclick="saveSettings()">Сохранить настройки</button>
             </div>
@@ -388,19 +307,12 @@
                 <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 14px;">
-                <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">
-                    Поддерживаются файлы <strong>.xlsx, .xls, .csv</strong>. После выбора файла укажите соответствие колонок.
-                </p>
-                <div class="form-group">
-                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)">
-                </div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">Поддерживаются файлы <strong>.xlsx, .xls, .csv</strong>. После выбора файла укажите соответствие колонок.</p>
+                <div class="form-group"><input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)"></div>
                 <div id="mappingArea" class="hidden" style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 12px;">
                     <h4 style="margin-top: 0; margin-bottom: 12px;">Настройка колонок прайс-листа</h4>
                     <div class="grid-3" id="mappingSelectors"></div>
-                    <div style="margin-top: 12px; overflow-x: auto;">
-                        <small style="color: var(--text-muted);">Предпросмотр первых строк файла:</small>
-                        <table id="previewTable" style="font-size: 12px; margin-top: 6px; background: white;"></table>
-                    </div>
+                    <div style="margin-top: 12px; overflow-x: auto;"><small style="color: var(--text-muted);">Предпросмотр первых строк файла:</small><table id="previewTable" style="font-size: 12px; margin-top: 6px; background: white;"></table></div>
                     <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="applyImportedPrice()">Применить загруженный прайс</button>
                 </div>
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
@@ -409,27 +321,12 @@
                     <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
                 </div>
                 <div class="grid-3" style="margin-bottom: 12px;">
-                    <input type="text" id="singleSku" placeholder="Артикул *">
-                    <input type="text" id="singleName" placeholder="Наименование товара *">
-                    <input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
-                    <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100">
-                    <input type="text" id="singleCat" placeholder="Категория (необязательно)">
-                    <button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
+                    <input type="text" id="singleSku" placeholder="Артикул *"><input type="text" id="singleName" placeholder="Наименование товара *"><input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
+                    <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100"><input type="text" id="singleCat" placeholder="Категория (необязательно)"><button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
                 </div>
-                <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе по артикулу или названию..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
+                <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
                 <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Артикул</th>
-                                <th>Наименование</th>
-                                <th>Цена (EUR)</th>
-                                <th>Остаток</th>
-                                <th>Действие</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminProductsTableBody"></tbody>
-                    </table>
+                    <table><thead><tr><th>Артикул</th><th>Наименование</th><th>Цена (EUR)</th><th>Остаток</th><th>Действие</th></tr></thead><tbody id="adminProductsTableBody"></tbody></table>
                 </div>
             </div>
         </div>
@@ -437,26 +334,11 @@
             <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
             <input type="hidden" id="editClientId" value="">
             <div style="display: grid; grid-template-columns: 1.5fr 2fr 1fr 0.8fr 0.8fr auto; gap: 10px; align-items: end; margin: 16px 0;">
-                <div>
-                    <label>Название организации</label>
-                    <input type="text" id="newClientName" placeholder="Клиент 1">
-                </div>
-                <div>
-                    <label>Адрес, УНП, телефон (для счета)</label>
-                    <input type="text" id="newClientRequisites" placeholder="Адрес, УНП, телефон">
-                </div>
-                <div>
-                    <label>Код доступа</label>
-                    <input type="text" id="newClientCode" placeholder="1001">
-                </div>
-                <div>
-                    <label>Скидка (%)</label>
-                    <input type="number" id="newClientDiscount" value="0">
-                </div>
-                <div>
-                    <label>Отсрочка (дн.)</label>
-                    <input type="number" id="newClientDelay" value="0">
-                </div>
+                <div><label>Название организации</label><input type="text" id="newClientName" placeholder="Клиент 1"></div>
+                <div><label>Адрес, УНП, телефон (для счета)</label><input type="text" id="newClientRequisites" placeholder="Адрес, УНП, телефон"></div>
+                <div><label>Код доступа</label><input type="text" id="newClientCode" placeholder="1001"></div>
+                <div><label>Скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
+                <div><label>Отсрочка (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
                 <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
             <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
@@ -474,15 +356,7 @@
                 </select>
             </div>
             <table>
-                <thead>
-                    <tr>
-                        <th>Клиент</th>
-                        <th>Код доступа</th>
-                        <th>Персональная скидка</th>
-                        <th>Отсрочка по договору</th>
-                        <th>Действие</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Клиент</th><th>Код доступа</th><th>Персональная скидка</th><th>Отсрочка по договору</th><th>Действие</th></tr></thead>
                 <tbody id="clientsTableBody"></tbody>
             </table>
         </div>
@@ -510,17 +384,7 @@
             </div>
             <div style="overflow-x: auto;">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>№ Счета</th>
-                            <th>Дата</th>
-                            <th>Покупатель</th>
-                            <th>Позиции</th>
-                            <th>Сумма с НДС</th>
-                            <th>Статус / Таймер</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>№ Счета</th><th>Дата</th><th>Покупатель</th><th>Позиции</th><th>Сумма с НДС</th><th>Статус / Таймер</th><th>Действия</th></tr></thead>
                     <tbody id="ordersTableBody"></tbody>
                 </table>
             </div>
@@ -533,6 +397,7 @@
         </div>
     </div>
 </div>
+
 <!-- Модальные окна -->
 <div id="orderModal" class="modal">
     <div class="modal-content">
@@ -545,7 +410,7 @@
     </div>
 </div>
 
-<div id="noticeModal" class="modal" style="z-index: 300;">
+<div id="noticeModal" class="modal" style="z-index: 610;">
     <div class="modal-content" style="max-width: 440px; text-align: center; padding: 28px 24px;">
         <div id="noticeIcon" style="font-size: 36px; margin-bottom: 10px;">⚠️</div>
         <h3 id="noticeTitle" style="margin-bottom: 8px; font-size: 18px;">Внимание</h3>
@@ -554,7 +419,7 @@
     </div>
 </div>
 
-<div id="confirmModal" class="modal" style="z-index: 310;">
+<div id="confirmModal" class="modal" style="z-index: 620;">
     <div class="modal-content" style="max-width: 440px; text-align: center; padding: 28px 24px;">
         <div id="confirmIcon" style="font-size: 36px; margin-bottom: 10px;">❓</div>
         <h3 id="confirmTitle" style="margin-bottom: 8px; font-size: 18px;">Подтвердите действие</h3>
@@ -566,7 +431,7 @@
     </div>
 </div>
 
-<div id="promptModal" class="modal" style="z-index: 320;">
+<div id="promptModal" class="modal" style="z-index: 630;">
     <div class="modal-content" style="max-width: 400px; text-align: center; padding: 28px 24px;">
         <div style="font-size: 36px; margin-bottom: 10px;">🔒</div>
         <h3 id="promptTitle" style="margin-bottom: 8px; font-size: 18px;">Вход для поставщика</h3>
@@ -581,7 +446,7 @@
     </div>
 </div>
 
-<div id="changeCodeModal" class="modal" style="z-index: 330;">
+<div id="changeCodeModal" class="modal" style="z-index: 640;">
     <div class="modal-content" style="max-width: 420px; text-align: center; padding: 28px 24px;">
         <div style="font-size: 36px; margin-bottom: 10px;">🔑</div>
         <h3 style="margin-bottom: 8px; font-size: 18px;">Смена кода доступа</h3>
@@ -600,7 +465,6 @@
         </div>
     </div>
 </div>
-
 <script>
     const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
 
@@ -627,6 +491,7 @@
         document.getElementById('confirmModal').style.display = 'none';
         if (confirmResolver) { confirmResolver(result); confirmResolver = null; }
     }
+
     let promptResolver = null;
     function showPrompt(text, title = 'Вход для поставщика') {
         document.getElementById('promptTitle').textContent = title;
@@ -648,7 +513,7 @@
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    const DEFAULT_SETTINGS = { companyName: "Название компании", phone: "", minOrder: 0, eurRate: 3.50, rateMarkup: 3, logo: "" };
+    const DEFAULT_SETTINGS = { companyName: "ООО «ТехноОпт Трейд»", phone: "", minOrder: 0, eurRate: 3.50, rateMarkup: 3, logo: "" };
     const DEFAULT_CLIENTS = [{ id: 1, name: "Клиент 1", requisites: "", code: "1001", discount: 0, delayDays: 0 }];
     const DEFAULT_PRODUCTS = [
         { sku: "БЛ-1050", name: "Болт с шестигранной головкой М10х50 оц. (уп. 100 шт)", category: "Крепеж", price: 24.50, stock: 450, weight: 2.8 },
@@ -686,7 +551,7 @@
                 const item = o.items.find(i => i.sku === sku);
                 return sum + (item ? item.qty : 0);
             }, 0);
-        return Math.max(0, prod.stock - reservedQty);
+        return Math.max(0, (Number(prod.stock) || 0) - reservedQty);
     }
 
     function init() {
@@ -707,14 +572,13 @@
                 settings.eurRate = data.Cur_OfficialRate;
                 localStorage.setItem('b2b_settings', JSON.stringify(settings));
                 applySettingsToUI();
-                if (currentClient) { renderCatalog(); updateCart(); }
-                if (manualAlert) showNotice(`Курс НБРБ обновлен: 1 EUR = ${settings.eurRate} BYN (с учетом +${settings.rateMarkup}%: ${(settings.eurRate * (1 + settings.rateMarkup / 100)).toFixed(4)} BYN)`, 'Курс обновлен', '💱');
+                if (currentClient) { renderCatalog(false); updateCart(); }
+                if (manualAlert) showNotice(`Курс НБРБ обновлен: 1 EUR = ${settings.eurRate} BYN`, 'Курс обновлен', '💱');
             }
         } catch (e) {
-            if (manualAlert) showNotice('Не удалось получить курс с сайта НБРБ. Проверьте интернет или введите курс вручную.', 'Ошибка сети', '🌐');
+            if (manualAlert) showNotice('Не удалось получить курс с сайта НБРБ.', 'Ошибка сети', '🌐');
         }
     }
-
     function applySettingsToUI() {
         document.getElementById('headerCompanyName').textContent = settings.companyName;
         const effectiveRate = (settings.eurRate * (1 + (settings.rateMarkup || 0) / 100)).toFixed(4);
@@ -746,6 +610,7 @@
         const hintEl = document.getElementById('settingsSummaryHint');
         if (hintEl) hintEl.textContent = `(${settings.companyName} • Курс: ${effectiveRate} BYN)`;
     }
+
     function updateRatePreview() {
         const rate = parseFloat(document.getElementById('adminEurRate')?.value) || 0;
         const markup = parseFloat(document.getElementById('adminRateMarkup')?.value) || 0;
@@ -756,12 +621,12 @@
 
     let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
 
-    async function switchMode(mode) {
+    async function switchMode(mode, targetPage = null) {
         if (mode === 'admin' && !isAdminAuth) {
             const pass = await showPrompt('Введите пароль администратора для доступа к настройкам:');
             if (pass !== 'zxcv') {
                 if (pass !== null) showNotice('Неверный пароль администратора!', 'Ошибка доступа', '🔒');
-                return;
+                return false;
             }
             isAdminAuth = true;
             sessionStorage.setItem('b2b_admin_auth', 'true');
@@ -772,11 +637,18 @@
         if (mode === 'buyer') {
             document.getElementById('buyerView').classList.remove('hidden');
             document.getElementById('adminView').classList.add('hidden');
-            if (currentClient) { renderCatalog(); renderBuyerOrders(); }
+            if (currentClient) {
+                populateCategories();
+                renderCatalog(false);
+                renderBuyerOrders();
+            }
         } else {
             document.getElementById('buyerView').classList.add('hidden');
             document.getElementById('adminView').classList.remove('hidden');
         }
+
+        if (window.crmSetMode) window.crmSetMode(mode, targetPage);
+        return true;
     }
 
     async function loginBuyer() {
@@ -801,9 +673,14 @@
         document.getElementById('paymentTerm').value = 'prepay';
 
         populateCategories();
-        renderCatalog();
+        renderCatalog(true);
         updateCart();
         renderBuyerOrders();
+
+        const dashboard = document.getElementById('crmBuyerDashboard');
+        if (dashboard) dashboard.style.display = 'block';
+        if (window.crmUpdateStats) window.crmUpdateStats();
+        if (window.crmNavigate) window.crmNavigate('buyer-home');
     }
 
     function openChangeCodeModal() {
@@ -842,7 +719,6 @@
         document.getElementById('catalogBox').classList.add('hidden');
         document.getElementById('accessCodeInput').value = '';
     }
-
     function downloadClientPriceExcel() {
         if (!currentClient) return;
         if (!products || products.length === 0) { showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄'); return; }
@@ -857,7 +733,7 @@
         ];
         let idx = 1;
         products.forEach(p => {
-            const baseEur = +p.price.toFixed(2);
+            const baseEur = +(parseFloat(p.price) || 0).toFixed(2);
             const personalEur = +(baseEur * (1 - discount / 100)).toFixed(2);
             rows.push([idx++, p.sku, p.name, p.unit || "шт.", baseEur, personalEur]);
         });
@@ -898,14 +774,16 @@
         const safeClientName = currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
         XLSX.writeFile(wb, `Price_EUR_${safeClientName}_${today.replace(/\./g, '-')}.xlsx`);
     }
+
     function printClientPricePdf() {
         if (!currentClient) return;
         if (!products || products.length === 0) { showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄'); return; }
         const discount = currentClient.discount || 0;
         const today = new Date().toLocaleDateString('ru-RU');
         const rowsHtml = products.map((p, idx) => {
-            const baseEur = p.price.toFixed(2);
-            const personalEur = (p.price * (1 - discount / 100)).toFixed(2);
+            const pr = parseFloat(p.price) || 0;
+            const baseEur = pr.toFixed(2);
+            const personalEur = (pr * (1 - discount / 100)).toFixed(2);
             return `<tr><td style="text-align:center;">${idx + 1}</td><td style="white-space:nowrap;">${p.sku}</td><td>${p.name}</td><td style="text-align:center;">${p.unit || 'шт.'}</td><td style="text-align:right;white-space:nowrap;">${baseEur}</td><td style="text-align:right;white-space:nowrap;font-weight:700;color:#1e40af;">${personalEur}</td></tr>`;
         }).join('');
         const logoHtml = settings.logo ? `<img src="${settings.logo}" style="max-height:60px;max-width:240px;margin-bottom:8px;display:block;">` : '';
@@ -932,120 +810,133 @@
     }
 
     function populateCategories() {
-    const select = document.getElementById('categoryFilter');
-    if (!select) return;
-    const previousValue = select.value;
-    const cats = [...new Set(
-        (products || [])
-            .map(p => String(p.category || '').trim())
-            .filter(Boolean)
-    )].sort((a, b) => a.localeCompare(b, 'ru'));
+        const select = document.getElementById('categoryFilter');
+        if (!select) return;
+        const previousValue = select.value;
+        const cats = [...new Set(
+            (products || [])
+                .map(p => String(p.category || '').trim())
+                .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'ru'));
 
-    select.innerHTML = '<option value="">Все категории</option>' + cats.map(c => {
-        const safe = c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return `<option value="${safe}">${safe}</option>`;
-    }).join('');
-
-    if (cats.includes(previousValue)) {
-        select.value = previousValue;
-    }
-}
-
-function renderCatalog(resetPage = false) {
-    if (resetPage) currentPage = 1;
-
-    const searchEl = document.getElementById('searchInput');
-    const catEl = document.getElementById('categoryFilter');
-    const stockEl = document.getElementById('stockFilter');
-    const sortEl = document.getElementById('priceSort');
-    const tbody = document.getElementById('catalogTableBody');
-
-    if (!tbody) return;
-
-    const search = (searchEl ? searchEl.value : '').trim().toLowerCase();
-    const cat = (catEl ? catEl.value : '').trim();
-    const stockMode = stockEl ? stockEl.value : 'all';
-    const sortMode = sortEl ? sortEl.value : 'default';
-
-    let filtered = (products || []).filter(p => {
-        const sku = String(p.sku || '').toLowerCase();
-        const name = String(p.name || '').toLowerCase();
-        const prodCat = String(p.category || '').trim();
-
-        const matchText = !search || sku.includes(search) || name.includes(search);
-        const matchCat = !cat || prodCat === cat;
-
-        const avail = Number(getAvailableStock(p.sku)) || 0;
-        let matchStock = true;
-        if (stockMode === 'in_stock') matchStock = avail > 0;
-        else if (stockMode === 'low') matchStock = avail > 0 && avail <= 10;
-        else if (stockMode === 'out') matchStock = avail === 0;
-
-        return matchText && matchCat && matchStock;
-    });
-
-    if (sortMode === 'asc') {
-        filtered.sort((a, b) => (parseFloat(a.price) || 0) - (parseFloat(b.price) || 0));
-    } else if (sortMode === 'desc') {
-        filtered.sort((a, b) => (parseFloat(b.price) || 0) - (parseFloat(a.price) || 0));
-    }
-
-    const totalItems = filtered.length;
-    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
-    if (currentPage > totalPages) currentPage = totalPages;
-
-    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-    const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
-
-    if (paginatedItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">По вашему запросу товары не найдены</td></tr>';
-    } else {
-        tbody.innerHTML = paginatedItems.map(p => {
-            const basePrice = parseFloat(p.price) || 0;
-            const personalPrice = getClientPrice(basePrice);
-            const qty = cart[p.sku] || '';
-            const u = p.unit || 'шт.';
-            const avail = Number(getAvailableStock(p.sku)) || 0;
-
-            let stockBadge = `<span class="badge badge-green">${avail} ${u}</span>`;
-            if (avail === 0) stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
-            else if (avail <= 10) stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
-
-            const safeSku = String(p.sku).replace(/'/g, "\\'");
-            const baseByn = (basePrice * (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100)).toFixed(2);
-
-            return `<tr>
-                <td><strong>${p.sku}</strong></td>
-                <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
-                <td style="text-align: center;">${stockBadge}</td>
-                <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${baseByn}${BYN_ICON}</td>
-                <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
-                <td>
-                    <input type="number" class="qty-input" min="0" value="${qty}" 
-                        onchange="setCartQty('${safeSku}', this.value)" placeholder="0">
-                </td>
-            </tr>`;
+        select.innerHTML = '<option value="">Все категории</option>' + cats.map(c => {
+            const safe = c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<option value="${safe}">${safe}</option>`;
         }).join('');
+
+        if (cats.includes(previousValue)) select.value = previousValue;
     }
 
-    const pagContainer = document.getElementById('paginationControls');
-    if (pagContainer) {
-        if (totalItems === 0) {
-            pagContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Товары не найдены</span>';
+    function getClientPrice(basePriceEur) {
+        const discount = currentClient ? (Number(currentClient.discount) || 0) : 0;
+        const rate = (Number(settings.eurRate) || 1) * (1 + (Number(settings.rateMarkup) || 0) / 100);
+        const priceByn = (Number(basePriceEur) || 0) * rate;
+        return +(priceByn * (1 - discount / 100)).toFixed(2);
+    }
+
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 20;
+
+    function changePage(page) {
+        currentPage = page;
+        renderCatalog(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCatalog(resetPage = false) {
+        if (resetPage) currentPage = 1;
+
+        const searchEl = document.getElementById('searchInput');
+        const catEl = document.getElementById('categoryFilter');
+        const stockEl = document.getElementById('stockFilter');
+        const sortEl = document.getElementById('priceSort');
+        const tbody = document.getElementById('catalogTableBody');
+        if (!tbody) return;
+
+        const search = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        const cat = (catEl ? catEl.value : '').trim();
+        const stockMode = stockEl ? stockEl.value : 'all';
+        const sortMode = sortEl ? sortEl.value : 'default';
+
+        let filtered = (products || []).filter(p => {
+            const sku = String(p.sku || '').toLowerCase();
+            const name = String(p.name || '').toLowerCase();
+            const prodCat = String(p.category || '').trim();
+
+            const matchText = !search || sku.includes(search) || name.includes(search);
+            const matchCat = !cat || prodCat === cat;
+
+            const avail = Number(getAvailableStock(p.sku)) || 0;
+            let matchStock = true;
+            if (stockMode === 'in_stock') matchStock = avail > 0;
+            else if (stockMode === 'low') matchStock = avail > 0 && avail <= 10;
+            else if (stockMode === 'out') matchStock = avail === 0;
+
+            return matchText && matchCat && matchStock;
+        });
+
+        if (sortMode === 'asc') {
+            filtered.sort((a, b) => (parseFloat(a.price) || 0) - (parseFloat(b.price) || 0));
+        } else if (sortMode === 'desc') {
+            filtered.sort((a, b) => (parseFloat(b.price) || 0) - (parseFloat(a.price) || 0));
+        }
+
+        const totalItems = filtered.length;
+        const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+        const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+        if (paginatedItems.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">По вашему запросу товары не найдены</td></tr>';
         } else {
-            pagContainer.innerHTML = `<span style="font-size: 13px; color: var(--text-muted);">
-                Показано <strong>${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, totalItems)}</strong> из <strong>${totalItems}</strong> позиций
-            </span>
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
-                    ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← Назад</button>
-                <span style="font-size: 13px; font-weight: 600;">Стр. ${currentPage} из ${totalPages}</span>
-                <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
-                    ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Вперед →</button>
-            </div>`;
+            tbody.innerHTML = paginatedItems.map(p => {
+                const basePrice = parseFloat(p.price) || 0;
+                const personalPrice = getClientPrice(basePrice);
+                const qty = cart[p.sku] || '';
+                const u = p.unit || 'шт.';
+                const avail = Number(getAvailableStock(p.sku)) || 0;
+
+                let stockBadge = `<span class="badge badge-green">${avail} ${u}</span>`;
+                if (avail === 0) stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
+                else if (avail <= 10) stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
+
+                const safeSku = String(p.sku).replace(/'/g, "\\'");
+                const baseByn = (basePrice * (Number(settings.eurRate) || 1) * (1 + (Number(settings.rateMarkup) || 0) / 100)).toFixed(2);
+
+                return `<tr>
+                    <td><strong>${p.sku}</strong></td>
+                    <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
+                    <td style="text-align: center;">${stockBadge}</td>
+                    <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${baseByn}${BYN_ICON}</td>
+                    <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
+                    <td>
+                        <input type="number" class="qty-input" min="0" value="${qty}" 
+                            onchange="setCartQty('${safeSku}', this.value)" placeholder="0">
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        const pagContainer = document.getElementById('paginationControls');
+        if (pagContainer) {
+            if (totalItems === 0) {
+                pagContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Товары не найдены</span>';
+            } else {
+                pagContainer.innerHTML = `<span style="font-size: 13px; color: var(--text-muted);">
+                    Показано <strong>${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, totalItems)}</strong> из <strong>${totalItems}</strong> позиций
+                </span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                        ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← Назад</button>
+                    <span style="font-size: 13px; font-weight: 600;">Стр. ${currentPage} из ${totalPages}</span>
+                    <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                        ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Вперед →</button>
+                </div>`;
+            }
         }
     }
-}
 
     function setCartQty(sku, val) {
         const qty = parseInt(val, 10) || 0;
@@ -1056,9 +947,10 @@ function renderCatalog(resetPage = false) {
 
     function removeCartItem(sku) {
         delete cart[sku];
-        renderCatalog();
+        renderCatalog(false);
         updateCart();
     }
+
     function updateCart() {
         let itemsCount = 0, totalQty = 0, totalWeight = 0, subtotal = 0, listHtml = '';
 
@@ -1202,7 +1094,6 @@ function renderCatalog(resetPage = false) {
         const fullStr = `${words.join(' ').trim()} ${morph(rub, 'рубль', 'рубля', 'рублей')} ${kopStr} ${morph(kop, 'копейка', 'копейки', 'копеек')}`;
         return fullStr.charAt(0).toUpperCase() + fullStr.slice(1);
     }
-
     function downloadOrderExcel(orderId = currentOrderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order) { showNotice('Заказ не найден!', 'Ошибка', '⚠️'); return; }
@@ -1256,6 +1147,7 @@ function renderCatalog(resetPage = false) {
         XLSX.writeFile(wb, `Schet_${order.invoiceNum}_${order.clientName.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_')}.xlsx`);
         closeOrderModal();
     }
+
     function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
         settings.phone = document.getElementById('adminPhone').value;
@@ -1326,7 +1218,6 @@ function renderCatalog(resetPage = false) {
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
     }
-
     function addClient() {
         const editId = document.getElementById('editClientId').value;
         const name = document.getElementById('newClientName').value.trim();
@@ -1374,6 +1265,7 @@ function renderCatalog(resetPage = false) {
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
     }
+
     function handleExcelSelect(e) {
         const file = e.target.files[0];
         if (!file) return;
@@ -1409,7 +1301,7 @@ function renderCatalog(resetPage = false) {
     function applyImportedPrice() {
         const idxSku = parseInt(document.getElementById('map_sku').value), idxName = parseInt(document.getElementById('map_name').value), idxPrice = parseInt(document.getElementById('map_price').value);
         const idxStock = parseInt(document.getElementById('map_stock').value), idxUnit = parseInt(document.getElementById('map_unit').value), idxCat = parseInt(document.getElementById('map_category').value), idxWeight = parseInt(document.getElementById('map_weight').value);
-        if (idxSku < 0 || idxName < 0 || idxPrice < 0) { showNotice('Обязательно укажите колонки для Артикула, Наимевания и Цены!', 'Не выбраны колонки', '⚠️'); return; }
+        if (idxSku < 0 || idxName < 0 || idxPrice < 0) { showNotice('Обязательно укажите колонки для Артикула, Наименования и Цены!', 'Не выбраны колонки', '⚠️'); return; }
 
         const imported = [];
         for (let i = 1; i < rawExcelRows.length; i++) {
@@ -1431,7 +1323,6 @@ function renderCatalog(resetPage = false) {
         populateCategories(); renderAdminProducts();
         showNotice(`Успешно загружено товаров: ${imported.length} шт.!`, 'Прайс загружен', '📊');
     }
-
     async function resetDemoData() {
         const ok = await showConfirm('Сбросить все настройки, клиентов, заказы и прайс к исходным примерам?', 'Полный сброс данных', '⚠️', 'Сбросить всё', true);
         if (!ok) return;
@@ -1443,7 +1334,7 @@ function renderCatalog(resetPage = false) {
         const ok = await showConfirm('Удалить все загруженные товары из каталога?', 'Очистка прайс-листа', '🗑️', 'Очистить', true);
         if (!ok) return;
         products = []; localStorage.setItem('b2b_products', JSON.stringify(products));
-        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog();
+        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
         showNotice('Прайс-лист полностью очищен!', 'Готово', '✅');
     }
 
@@ -1456,20 +1347,21 @@ function renderCatalog(resetPage = false) {
         const item = { sku, name, price, stock, category, weight: 0 };
         if (existingIdx >= 0) products[existingIdx] = item; else products.unshift(item);
         localStorage.setItem('b2b_products', JSON.stringify(products));
-        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog();
+        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
         document.getElementById('singleSku').value = ''; document.getElementById('singleName').value = ''; document.getElementById('singlePrice').value = '';
         showNotice(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен!`, 'Каталог обновлен', '✅');
     }
+
     function renderAdminProducts() {
         const tbody = document.getElementById('adminProductsTableBody');
         if (!tbody) return;
         const search = (document.getElementById('adminProductSearch')?.value || '').toLowerCase();
-        const filtered = products.filter(p => p.sku.toLowerCase().includes(search) || p.name.toLowerCase().includes(search)).slice(0, 100);
+        const filtered = products.filter(p => String(p.sku || '').toLowerCase().includes(search) || String(p.name || '').toLowerCase().includes(search)).slice(0, 100);
         tbody.innerHTML = filtered.map(p => `<tr>
-            <td><strong>${p.sku}</strong></td><td>${p.name}</td><td>${p.price.toFixed(2)} €</td><td>${p.stock} шт.</td>
+            <td><strong>${p.sku}</strong></td><td>${p.name}</td><td>${(parseFloat(p.price) || 0).toFixed(2)} €</td><td>${p.stock} шт.</td>
             <td><div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Изменить</button>
-                <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Удалить</button>
+                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editSingleProduct('${String(p.sku).replace(/'/g, "\\'")}')">Изменить</button>
+                <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSingleProduct('${String(p.sku).replace(/'/g, "\\'")}')">Удалить</button>
             </div></td>
         </tr>`).join('');
         const priceHint = document.getElementById('priceListSummaryHint');
@@ -1490,7 +1382,7 @@ function renderCatalog(resetPage = false) {
         if (!ok) return;
         products = products.filter(p => p.sku !== sku);
         localStorage.setItem('b2b_products', JSON.stringify(products));
-        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog();
+        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
     }
 
     function renderOrdersTable() {
@@ -1596,48 +1488,47 @@ function renderCatalog(resetPage = false) {
 
     init();
     renderAdminProducts();
-
     (function initModernCRM() {
         if (document.body.classList.contains('crm-redesigned')) return;
         document.body.classList.add('crm-redesigned');
-        const container = document.querySelector('.container'), buyer = document.getElementById('buyerView'), admin = document.getElementById('adminView');
-        if (!container || !buyer || !admin) return;
+        const container = document.querySelector('.container');
+        const buyerRoot = document.getElementById('buyerView');
+        const catalogRoot = document.getElementById('catalogBox');
+        const adminRoot = document.getElementById('adminView');
+        if (!container || !buyerRoot || !adminRoot || !catalogRoot) return;
 
         const sidebar = document.createElement('aside');
         sidebar.className = 'crm-sidebar';
         sidebar.innerHTML = '<div class="crm-brand"><div class="crm-brand-mark">C</div><div><strong>CRM</strong><small>B2B MANAGEMENT</small></div></div>' +
             '<div class="crm-nav-label">Рабочее пространство</div>' +
-            '<nav class="crm-nav"><button data-page="buyer-home" data-buyer-only class="active"><span class="nav-ico">⌂</span>Главная</button>' +
-            '<button data-page="buyer-catalog" data-buyer-only><span class="nav-ico">▦</span>Каталог</button>' +
-            '<button data-page="buyer-orders" data-buyer-only><span class="nav-ico">▤</span>Мои заказы</button>' +
-            '<button data-page="admin-home" data-admin-only><span class="nav-ico">▣</span>Обзор</button>' +
-            '<button data-page="admin-clients" data-admin-only><span class="nav-ico">♙</span>Клиенты</button>' +
-            '<button data-page="admin-price" data-admin-only><span class="nav-ico">▤</span>Прайс-лист</button>' +
-            '<button data-page="admin-journal" data-admin-only><span class="nav-ico">▧</span>Заказы и резервы</button>' +
-            '<button data-page="admin-company" data-admin-only><span class="nav-ico">⚙</span>Компания и настройки</button></nav>' +
+            '<nav class="crm-nav"><button type="button" data-page="buyer-home" data-buyer-only class="active"><span class="nav-ico">⌂</span>Главная</button>' +
+            '<button type="button" data-page="buyer-catalog" data-buyer-only><span class="nav-ico">▦</span>Каталог</button>' +
+            '<button type="button" data-page="buyer-orders" data-buyer-only><span class="nav-ico">▤</span>Мои заказы</button>' +
+            '<button type="button" data-page="admin-home" data-admin-only><span class="nav-ico">▣</span>Обзор</button>' +
+            '<button type="button" data-page="admin-clients" data-admin-only><span class="nav-ico">♙</span>Клиенты</button>' +
+            '<button type="button" data-page="admin-price" data-admin-only><span class="nav-ico">▤</span>Прайс-лист</button>' +
+            '<button type="button" data-page="admin-journal" data-admin-only><span class="nav-ico">▧</span>Заказы и резервы</button>' +
+            '<button type="button" data-page="admin-company" data-admin-only><span class="nav-ico">⚙</span>Компания и настройки</button></nav>' +
             '<div class="crm-sidebar-spacer"></div>' +
             '<div class="crm-user"><div class="crm-avatar">U</div><div><strong id="crmSideUser">Пользователь</strong><small id="crmSideRole">Кабинет покупателя</small></div></div>';
         document.body.insertBefore(sidebar, container);
 
         const top = document.createElement('div');
         top.className = 'crm-topbar';
-        top.innerHTML = '<div class="crm-breadcrumb"><span>⌂</span><strong id="crmCrumb">Кабинет покупателя</strong></div><div class="crm-top-actions"><button class="btn btn-outline" id="crmSwitchBuyer">Кабинет покупателя</button><button class="btn" id="crmSwitchAdmin">Кабинет поставщика</button></div>';
+        top.innerHTML = '<div class="crm-breadcrumb"><span>⌂</span><strong id="crmCrumb">Кабинет покупателя</strong></div><div class="crm-top-actions"><button type="button" class="btn btn-outline" id="crmSwitchBuyer">Кабинет покупателя</button><button type="button" class="btn" id="crmSwitchAdmin">Кабинет поставщика</button></div>';
         container.insertBefore(top, container.firstChild);
 
-        const catalog = document.getElementById('catalogBox');
-        if (catalog) {
-            const dash = document.createElement('section');
-            dash.id = 'crmBuyerDashboard';
-            dash.innerHTML = '<div class="crm-dashboard-banner"><div class="crm-banner-avatar">♙</div><div><h1 id="crmWelcome">Добро пожаловать!</h1><p>Ваш личный кабинет покупателя</p></div><div class="crm-banner-chip">Персональные условия сотрудничества</div></div>' +
-                '<div class="crm-stats"><div class="crm-stat"><div class="crm-stat-icon">▣</div><div><strong id="crmOrdersStat">0</strong><span>Ваши заказы</span></div></div>' +
-                '<div class="crm-stat"><div class="crm-stat-icon">◷</div><div><strong id="crmReserveStat">0</strong><span>Активные резервы</span></div></div>' +
-                '<div class="crm-stat"><div class="crm-stat-icon">🛒</div><div><strong id="crmCartStat">0</strong><span>Позиций в корзине</span></div></div>' +
-                '<div class="crm-stat"><div class="crm-stat-icon">％</div><div><strong id="crmDiscountStat">—</strong><span>Ваша скидка</span></div></div></div>' +
-                '<div class="card"><div class="crm-section-heading"><div><h2>Быстрые действия</h2><p>Самые нужные инструменты в одном месте</p></div></div>' +
-                '<div class="crm-quick-actions"><button type="button" data-page="buyer-catalog">＋ Оформить заказ</button><button type="button" data-page="buyer-catalog" data-scroll-cart>▣ Открыть корзину</button><button type="button" onclick="downloadClientPriceExcel()">⇩ Скачать прайс-лист</button></div></div>';
-            catalog.insertBefore(dash, catalog.firstChild);
-        }
-        const adminCards = [...admin.children].filter(x => x.classList.contains('card'));
+        const dash = document.createElement('section');
+        dash.id = 'crmBuyerDashboard';
+        dash.innerHTML = '<div class="crm-dashboard-banner"><div class="crm-banner-avatar">♙</div><div><h1 id="crmWelcome">Добро пожаловать!</h1><p>Ваш личный кабинет покупателя</p></div><div class="crm-banner-chip">Персональные условия сотрудничества</div></div>' +
+            '<div class="crm-stats"><div class="crm-stat"><div class="crm-stat-icon">▣</div><div><strong id="crmOrdersStat">0</strong><span>Ваши заказы</span></div></div>' +
+            '<div class="crm-stat"><div class="crm-stat-icon">◷</div><div><strong id="crmReserveStat">0</strong><span>Активные резервы</span></div></div>' +
+            '<div class="crm-stat"><div class="crm-stat-icon">🛒</div><div><strong id="crmCartStat">0</strong><span>Позиций в корзине</span></div></div>' +
+            '<div class="crm-stat"><div class="crm-stat-icon">％</div><div><strong id="crmDiscountStat">—</strong><span>Ваша скидка</span></div></div></div>' +
+            '<div class="card"><div class="crm-section-heading"><div><h2>Быстрые действия</h2><p>Самые нужные инструменты в одном месте</p></div></div>' +
+            '<div class="crm-quick-actions"><button type="button" data-page="buyer-catalog">＋ Оформить заказ</button><button type="button" data-page="buyer-catalog" data-scroll-cart>▣ Открыть корзину</button><button type="button" onclick="downloadClientPriceExcel()">⇩ Скачать прайс-лист</button></div></div>';
+        catalogRoot.insertBefore(dash, catalogRoot.firstChild);
+        const adminCards = [...adminRoot.children].filter(x => x.classList.contains('card'));
         const sectionNames = ['Настройки компании и брендирование', 'Загрузка и редактирование прайс-листа', 'Оптовые клиенты и уровни скидок', 'Журнал заказов и резервов'];
         adminCards.slice(0, 4).forEach((card, i) => {
             card.id = ['crmAdminCompany', 'crmAdminPrice', 'crmAdminClients', 'crmAdminJournal'][i];
@@ -1652,9 +1543,56 @@ function renderCatalog(resetPage = false) {
             }
         });
 
-        const buyerRoot = document.getElementById('buyerView'), catalogRoot = document.getElementById('catalogBox'), adminRoot = document.getElementById('adminView');
-        const login = document.getElementById('loginBox'), dashboard = document.getElementById('crmBuyerDashboard');
-        const modeBuyer = document.getElementById('crmSwitchBuyer'), modeAdmin = document.getElementById('crmSwitchAdmin');
+        const pageHost = (root) => {
+            let h = root.querySelector(':scope > .crm-pages');
+            if (!h) { h = document.createElement('div'); h.className = 'crm-pages'; root.appendChild(h); }
+            return h;
+        };
+        const buyerPages = pageHost(catalogRoot);
+        const adminPages = pageHost(adminRoot);
+
+        function makePage(host, id, title, subtitle) {
+            const p = document.createElement('section');
+            p.className = 'crm-page';
+            p.dataset.page = id;
+            const head = document.createElement('div');
+            head.className = 'crm-page-heading';
+            head.innerHTML = '<div><h1>' + title + '</h1><p>' + subtitle + '</p></div>';
+            p.appendChild(head);
+            host.appendChild(p);
+            return p;
+        }
+
+        const bHome = makePage(buyerPages, 'buyer-home', 'Главная', 'Ваши покупки и персональные условия');
+        const bCatalog = makePage(buyerPages, 'buyer-catalog', 'Каталог товаров', 'Выберите товары и добавьте их в заказ');
+        const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История покупок и активные резервы');
+        const aHome = makePage(adminPages, 'admin-home', 'Обзор', 'Краткая информация о работе поставщика');
+        const aClients = makePage(adminPages, 'admin-clients', 'Клиенты', 'Управление организациями, скидками и условиями');
+        const aPrice = makePage(adminPages, 'admin-price', 'Прайс-лист', 'Загрузка, редактирование товаров и остатков');
+        const aJournal = makePage(adminPages, 'admin-journal', 'Заказы и резервы', 'Контроль заказов, оплат и сроков резервирования');
+        const aCompany = makePage(adminPages, 'admin-company', 'Компания и настройки', 'Реквизиты, брендирование и параметры системы');
+
+        const directBuyerCards = [...catalogRoot.querySelectorAll(':scope > .card')];
+        if (dash) bHome.appendChild(dash);
+        if (directBuyerCards[0]) bHome.appendChild(directBuyerCards[0]);
+
+        const layout = catalogRoot.querySelector('.buyer-layout');
+        if (layout) bCatalog.appendChild(layout);
+        if (directBuyerCards[1]) bOrders.appendChild(directBuyerCards[1]);
+
+        [['crmAdminCompany', aCompany], ['crmAdminPrice', aPrice], ['crmAdminClients', aClients], ['crmAdminJournal', aJournal]]
+            .forEach(([id, page]) => { const el = document.getElementById(id); if (el) page.appendChild(el); });
+        const resetBlock = [...adminRoot.children].find(el => !el.classList.contains('crm-pages') && !el.classList.contains('card'));
+        if (resetBlock) aCompany.appendChild(resetBlock);
+
+        aHome.insertAdjacentHTML('beforeend', '<div class="crm-admin-overview">' +
+            '<button type="button" data-page="admin-clients"><span>♙</span><strong>Клиенты</strong><small>Управление базой покупателей</small></button>' +
+            '<button type="button" data-page="admin-price"><span>▤</span><strong>Прайс-лист</strong><small>Товары, цены и остатки</small></button>' +
+            '<button type="button" data-page="admin-journal"><span>▧</span><strong>Заказы и резервы</strong><small>Статусы, оплаты и бронирования</small></button>' +
+            '<button type="button" data-page="admin-company"><span>⚙</span><strong>Настройки компании</strong><small>Реквизиты и оформление</small></button></div>');
+        const login = document.getElementById('loginBox');
+        const modeBuyer = document.getElementById('crmSwitchBuyer');
+        const modeAdmin = document.getElementById('crmSwitchAdmin');
 
         function updateStats() {
             const isAdmin = adminRoot && !adminRoot.classList.contains('hidden');
@@ -1663,7 +1601,8 @@ function renderCatalog(resetPage = false) {
             const welcome = document.getElementById('crmWelcome');
             if (welcome) welcome.textContent = 'Здравствуйте, ' + clientName + '!';
 
-            const sideUser = document.getElementById('crmSideUser'), sideAvatar = document.querySelector('.crm-user .crm-avatar');
+            const sideUser = document.getElementById('crmSideUser');
+            const sideAvatar = document.querySelector('.crm-user .crm-avatar');
             const activeName = isAdmin ? supplierName : (currentClient ? clientName : 'Гость');
             if (sideUser) sideUser.textContent = activeName;
             if (sideAvatar) sideAvatar.textContent = activeName.charAt(0).toUpperCase();
@@ -1685,75 +1624,6 @@ function renderCatalog(resetPage = false) {
             if (cs) cs.textContent = count;
         }
 
-        function setMode(mode) {
-            const isBuyer = mode !== 'admin';
-            sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
-            sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
-            document.getElementById('crmCrumb').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
-            document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
-            modeBuyer.classList.toggle('btn-outline', !isBuyer);
-            modeAdmin.classList.toggle('btn-outline', isBuyer);
-            updateStats();
-            navigate(isBuyer ? 'buyer-home' : 'admin-home');
-        }
-
-        const originalSwitch = window.switchMode;
-        window.switchMode = async function(mode) {
-            await originalSwitch(mode);
-            const active = mode === 'admin' ? !adminRoot.classList.contains('hidden') : !buyerRoot.classList.contains('hidden');
-            if (active) setMode(mode);
-        };
-
-        const originalLogin = window.loginBuyer;
-        window.loginBuyer = async function() {
-            await originalLogin();
-            if (login && login.classList.contains('hidden')) {
-                if (dashboard) dashboard.style.display = 'block';
-                updateStats();
-            }
-        };
-
-        if (modeBuyer) modeBuyer.addEventListener('click', () => window.switchMode('buyer'));
-        if (modeAdmin) modeAdmin.addEventListener('click', () => window.switchMode('admin'));
-        const pageHost = (root) => { let h = root.querySelector(':scope > .crm-pages'); if (!h) { h = document.createElement('div'); h.className = 'crm-pages'; root.appendChild(h); } return h; };
-        const buyerPages = pageHost(catalogRoot), adminPages = pageHost(adminRoot);
-        function makePage(host, id, title, subtitle) {
-            const p = document.createElement('section'); p.className = 'crm-page'; p.dataset.page = id;
-            const head = document.createElement('div'); head.className = 'crm-page-heading';
-            head.innerHTML = '<div><h1>' + title + '</h1><p>' + subtitle + '</p></div>';
-            p.appendChild(head); host.appendChild(p); return p;
-        }
-
-        const bHome = makePage(buyerPages, 'buyer-home', 'Главная', 'Ваши покупки и персональные условия');
-        const bCatalog = makePage(buyerPages, 'buyer-catalog', 'Каталог товаров', 'Выберите товары и добавьте их в заказ');
-        const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История покупок и активные резервы');
-        const aHome = makePage(adminPages, 'admin-home', 'Обзор', 'Краткая информация о работе поставщика');
-        const aClients = makePage(adminPages, 'admin-clients', 'Клиенты', 'Управление организациями, скидками и условиями');
-        const aPrice = makePage(adminPages, 'admin-price', 'Прайс-лист', 'Загрузка, редактирование товаров и остатков');
-        const aJournal = makePage(adminPages, 'admin-journal', 'Заказы и резервы', 'Контроль заказов, оплат и сроков резервирования');
-        const aCompany = makePage(adminPages, 'admin-company', 'Компания и настройки', 'Реквизиты, брендирование и параметры системы');
-
-        const buyerToolbar = catalogRoot.querySelector(':scope > .card');
-        if (dashboard) bHome.appendChild(dashboard);
-        if (buyerToolbar) bHome.appendChild(buyerToolbar);
-
-        const layout = catalogRoot.querySelector('.buyer-layout');
-        if (layout) bCatalog.appendChild(layout);
-
-        const buyerOrders = catalogRoot.querySelector(':scope > .card');
-        if (buyerOrders && buyerOrders !== buyerToolbar) bOrders.appendChild(buyerOrders);
-
-        [['crmAdminCompany', aCompany], ['crmAdminPrice', aPrice], ['crmAdminClients', aClients], ['crmAdminJournal', aJournal]]
-            .forEach(([id, page]) => { const el = document.getElementById(id); if (el) page.appendChild(el); });
-        const resetBlock = [...adminRoot.children].find(el => !el.classList.contains('crm-pages') && !el.classList.contains('card'));
-        if (resetBlock) aCompany.appendChild(resetBlock);
-
-        aHome.insertAdjacentHTML('beforeend', '<div class="crm-admin-overview">' +
-            '<button type="button" data-page="admin-clients"><span>♙</span><strong>Клиенты</strong><small>Управление базой покупателей</small></button>' +
-            '<button type="button" data-page="admin-price"><span>▤</span><strong>Прайс-лист</strong><small>Товары, цены и остатки</small></button>' +
-            '<button type="button" data-page="admin-journal"><span>▧</span><strong>Заказы и резервы</strong><small>Статусы, оплаты и бронирования</small></button>' +
-            '<button type="button" data-page="admin-company"><span>⚙</span><strong>Настройки компании</strong><small>Реквизиты и оформление</small></button></div>');
-
         function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
@@ -1766,23 +1636,57 @@ function renderCatalog(resetPage = false) {
             const crumb = document.getElementById('crmCrumb');
             if (crumb) crumb.textContent = labels[page] || 'CRM';
             if (page === 'buyer-home') updateStats();
-            if (page === 'buyer-catalog') renderCatalog(false);
+            if (page === 'buyer-catalog') { populateCategories(); renderCatalog(false); }
+            if (page === 'buyer-orders') renderBuyerOrders();
             if (page === 'admin-clients') renderClientsTable();
             if (page === 'admin-journal') renderOrdersTable();
         }
 
+        function setMode(mode, targetPage = null) {
+            const isBuyer = mode !== 'admin';
+            sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
+            sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
+            document.getElementById('crmCrumb').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
+            document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
+            if (modeBuyer) modeBuyer.classList.toggle('btn-outline', !isBuyer);
+            if (modeAdmin) modeAdmin.classList.toggle('btn-outline', isBuyer);
+            updateStats();
+            navigate(targetPage || (isBuyer ? 'buyer-home' : 'admin-home'));
+        }
+
+        window.crmSetMode = setMode;
+        window.crmNavigate = navigate;
+        window.crmUpdateStats = updateStats;
+
+        if (modeBuyer) modeBuyer.addEventListener('click', () => window.switchMode('buyer'));
+        if (modeAdmin) modeAdmin.addEventListener('click', () => window.switchMode('admin'));
+
         sidebar.addEventListener('click', async e => {
-            const b = e.target.closest('button'); if (!b) return;
-            const page = b.dataset.page; if (!page) return;
-            if (page.startsWith('admin-')) { await window.switchMode('admin'); if (!adminRoot.classList.contains('hidden')) navigate(page); }
-            else { await window.switchMode('buyer'); navigate(page); }
+            const b = e.target.closest('button[data-page]');
+            if (!b) return;
+            const page = b.dataset.page;
+            if (page.startsWith('admin-')) await window.switchMode('admin', page);
+            else await window.switchMode('buyer', page);
         });
 
-        document.addEventListener('click', e => {
-            const b = e.target.closest('[data-page]'); if (!b || b.closest('.crm-nav')) return;
-            const page = b.dataset.page; if (!page) return;
-            if (page.startsWith('admin-')) { window.switchMode('admin').then(() => { if (!adminRoot.classList.contains('hidden')) navigate(page); }); }
-            else { window.switchMode('buyer').then(() => { navigate(page); if (b.hasAttribute('data-scroll-cart')) setTimeout(() => document.querySelector('#buyerView .cart-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }); }
+        document.addEventListener('click', async e => {
+            const b = e.target.closest('[data-page]');
+            if (!b || b.closest('.crm-nav')) return;
+            const page = b.dataset.page;
+            if (!page) return;
+            if (page.startsWith('admin-')) await window.switchMode('admin', page);
+            else {
+                await window.switchMode('buyer', page);
+                if (b.hasAttribute('data-scroll-cart')) {
+                    setTimeout(() => document.querySelector('#buyerView .cart-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+                }
+            }
+        });
+
+        ['searchInput', 'categoryFilter', 'stockFilter', 'priceSort'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener(id === 'searchInput' ? 'input' : 'change', () => renderCatalog(true));
         });
 
         const obs = new MutationObserver(updateStats);
@@ -1791,8 +1695,8 @@ function renderCatalog(resetPage = false) {
             if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
         });
 
-        setMode('buyer');
-        if (dashboard && login && !login.classList.contains('hidden')) dashboard.style.display = 'none';
+        setMode('buyer', 'buyer-home');
+        if (dash && login && !login.classList.contains('hidden')) dash.style.display = 'none';
         applySettingsToUI();
     })();
 </script>
