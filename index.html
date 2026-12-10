@@ -1107,11 +1107,11 @@
                     <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${baseByn}${BYN_ICON}</td>
                     <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
                     <td>
-                        <input type="number" class="qty-input" min="0" max="${avail}" value="${qty}" 
+                            <input type="number" class="qty-input" min="0" value="${qty}" 
                             data-sku="${safeSkuAttr}"
                             oninput="setCartQty(this.dataset.sku, this.value, this)" 
                             onchange="setCartQty(this.dataset.sku, this.value, this)" 
-                            placeholder="0" ${avail === 0 ? 'disabled' : ''}>
+                            placeholder="0">
                     </td>
                 </tr>`;
             }).join('');
