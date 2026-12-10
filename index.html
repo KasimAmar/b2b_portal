@@ -843,7 +843,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderCatalog(resetPage = false) {
+        function renderCatalog(resetPage = false) {
         if (resetPage) currentPage = 1;
 
         const searchEl = document.getElementById('searchInput');
@@ -913,7 +913,7 @@
                     <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
                     <td>
                         <input type="number" class="qty-input" min="0" value="${qty}" 
-                            onchange="setCartQty('${safeSku}', this.value)" placeholder="0">
+                            oninput="setCartQty('${safeSku}', this.value)" placeholder="0">
                     </td>
                 </tr>`;
             }).join('');
