@@ -323,59 +323,66 @@
     </div>
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
     <div id="adminView" class="hidden">
-        <div class="card">
-                       <h3>1. Настройки компании и брендирование</h3>
-            <div class="grid-2">
-                <div class="form-group">
-                    <label>Название вашей компании</label>
-                    <input type="text" id="adminCompanyName">
-                </div>
-                   <div class="form-group">
-                    <label>Юридический адрес (для прайса и счетов)</label>
-                    <input type="text" id="adminLegalAddress" placeholder="Индекс, город, ул. ...">
-                </div>
-                <div class="form-group">
-                    <label>УНП компании</label>
-                    <input type="text" id="adminUnp" placeholder="190000000">
-                </div>
-                <div class="form-group">
-                    <label>Сайт компании</label>
-                    <input type="text" id="adminWebsite" placeholder="www.сайт.com">
-                </div>
-
-                <div class="form-group">
-                    <label>Телефон отдела продаж</label>
-                    <input type="text" id="adminPhone">
-                </div>
-                <div class="form-group">
-                    <label>Минимальная сумма оптового заказа (руб.)</label>
-                    <input type="number" id="adminMinOrder">
-                </div>
-                <div class="form-group">
-                    <label>Срок резерва по счету (часов)</label>
-                    <input type="number" id="adminReserveHours" value="48" placeholder="48">
-                </div>
-
-                <div class="form-group">
-                    <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
-                    <div style="display: flex; gap: 8px; align-items: stretch;">
-                        <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
-                        <div style="position: relative; width: 95px; flex-shrink: 0;">
-                            <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" title="Процент надбавки к курсу НБРБ" style="padding-right: 24px;">
-                            <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
-                        </div>
-                        <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить курс с сайта НБРБ" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
+                <div class="card" style="padding: 0;">
+            <details id="companySettingsAccordion">
+                <summary style="padding: 18px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
+                    <div>
+                        <strong style="font-size: 16px;">1. Настройки компании и брендирование</strong>
+                        <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
                     </div>
+                    <span class="btn btn-outline" style="padding: 5px 12px; font-size: 12px; pointer-events: none;">Развернуть / Свернуть ▾</span>
+                </summary>
+                <div style="padding: 0 20px 20px; border-top: 1px solid var(--border);">
+                    <div class="grid-2" style="margin-top: 16px;">
+                        <div class="form-group">
+                            <label>Название вашей компании</label>
+                            <input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'">
+                        </div>
+                        <div class="form-group">
+                            <label>Юридический адрес (для прайса и счетов)</label>
+                            <input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ...">
+                        </div>
+                        <div class="form-group">
+                            <label>УНП компании</label>
+                            <input type="text" id="adminUnp" placeholder="190000000">
+                        </div>
+                        <div class="form-group">
+                            <label>Сайт компании</label>
+                            <input type="text" id="adminWebsite" placeholder="www.furnova.by">
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон отдела продаж</label>
+                            <input type="text" id="adminPhone" placeholder="+375 29 1234567">
+                        </div>
+                        <div class="form-group">
+                            <label>Минимальная сумма оптового заказа (руб.)</label>
+                            <input type="number" id="adminMinOrder" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Срок резерва по счету (часов)</label>
+                            <input type="number" id="adminReserveHours" value="48" min="1" max="720">
+                        </div>
+                        <div class="form-group">
+                            <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
+                            <div style="display: flex; gap: 8px; align-items: stretch;">
+                                <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
+                                <div style="position: relative; width: 95px; flex-shrink: 0;">
+                                    <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" title="Процент надбавки к курсу НБРБ" style="padding-right: 24px;">
+                                    <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
+                                </div>
+                                <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить курс с сайта НБРБ" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Логотип компании (PNG/JPG)</label>
+                            <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)">
+                        </div>
+                    </div>
+                    <button type="button" class="btn" onclick="saveSettings()">Сохранить настройки</button>
                 </div>
-
-                           
-                <div class="form-group">
-                    <label>Логотип компании (PNG/JPG)</label>
-                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)">
-                </div>
-            </div>
-            <button class="btn" onclick="saveSettings()">Сохранить настройки</button>
+            </details>
         </div>
+
 
         <div class="card">
             <h3>2. Импорт прайс-листа из Excel / CSV</h3>
@@ -776,6 +783,9 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const resInput = document.getElementById('adminReserveHours');
         if (resInput) resInput.value = settings.reserveHours ?? 48;
         updateRatePreview();
+        const hintEl = document.getElementById('settingsSummaryHint');
+        if (hintEl) hintEl.textContent = `(${settings.companyName} • Курс: ${effectiveRate} BYN)`;
+
     }
 
     function updateRatePreview() {
