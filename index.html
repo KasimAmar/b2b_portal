@@ -2342,20 +2342,22 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       if (cs) cs.textContent = count;
     }
 
-    function setMode(mode){
+        function setMode(mode){
       const isBuyer = mode !== 'admin';
       sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
       sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
       document.getElementById('crmCrumb').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
       document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
-      modeBuyer.classList.toggle('btn', isBuyer);
+      
+      modeBuyer.classList.add('btn');
       modeBuyer.classList.toggle('btn-outline', !isBuyer);
-      modeAdmin.classList.toggle('btn', !isBuyer);
+      
+      modeAdmin.classList.add('btn');
       modeAdmin.classList.toggle('btn-outline', isBuyer);
+      
       updateStats();
       navigate(isBuyer ? 'buyer-home' : 'admin-home');
     }
-
 
     const originalSwitch=window.switchMode;
     if(typeof originalSwitch==='function'){
