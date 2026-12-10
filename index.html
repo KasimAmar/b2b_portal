@@ -897,11 +897,11 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [
             { wch: 4 },   // №
-            { wch: 18 },  // Артикул (помещается в одну строку)
-            { wch: 40 },  // Наименование товара
+            { wch: 21 },  // Артикул (помещается в одну строку)
+            { wch: 48 },  // Наименование товара
             { wch: 6 },   // Ед. изм.
-            { wch: 10 },  // Базовая цена, EUR
-            { wch: 11 }   // Ваша цена, EUR
+            { wch: 9 },  // Базовая цена, EUR
+            { wch: 9 }   // Ваша цена, EUR
         ];
 
         ws['!margins'] = {
