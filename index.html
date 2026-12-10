@@ -233,8 +233,8 @@
                                     <th>Артикул</th>
                                     <th>Наименование</th>
                                     <th style="text-align: center;">Остаток</th>
-                                    <th style="white-space: nowrap;">Базовая цена без НДС</th>
-                                    <th style="white-space: nowrap;">Ваша цена без НДС</th>
+                                    <th style="white-space: nowrap;">Базовая цена (без НДС)</th>
+                                    <th style="white-space: nowrap;">Ваша цена (без НДС)</th>
                                     <th style="white-space: nowrap;">Заказ (шт.)</th>
                                 </tr>
 
@@ -914,7 +914,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             [`ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}`],
             [`Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}`],
             [],
-            ["№", "Артикул", "Наименование товара", "Ед. изм.", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
+            ["№", "Артикул", "Наименование товара", "Ед. изм.", "Базовая цена, EUR (без НДС)", `Ваша цена (-${discount}%), EUR (без НДС)`]
         ];
 
         let idx = 1;
@@ -1103,8 +1103,8 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
                             <th>Артикул</th>
                             <th>Наименование товара</th>
                             <th>Ед. изм.</th>
-                            <th>Базовая цена, EUR</th>
-                            <th>Ваша цена (-${discount}%), EUR</th>
+                            <th>Базовая цена, EUR (без НДС)</th>
+                            <th>Ваша цена (-${discount}%), EUR (без НДС)</th>
                         </tr>
                     </thead>
                     <tbody>
