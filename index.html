@@ -196,9 +196,11 @@
                 <div>
                     Вы вошли как: <strong id="clientNameDisplay"></strong> 
                     <span class="badge badge-green" id="clientDiscountDisplay"></span>
+                               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>
+                    <button class="btn btn-outline" onclick="logoutBuyer()">Сменить клиента</button>
                 </div>
-                <button class="btn btn-outline" onclick="logoutBuyer()">Сменить клиента</button>
-            </div>
+
 
             <div class="buyer-layout">
                 <div class="card">
@@ -568,10 +570,31 @@
         </div>
     </div>
 </div>
-
+<!-- Модальное окно смены личного кода покупателя -->
+<div id="changeCodeModal" class="modal" style="z-index: 330;">
+    <div class="modal-content" style="max-width: 420px; text-align: center; padding: 28px 24px;">
+        <div style="font-size: 36px; margin-bottom: 10px;">🔑</div>
+        <h3 style="margin-bottom: 8px; font-size: 18px;">Смена кода доступа</h3>
+        <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 16px;">
+            После сохранения ваш новый код будет зашифрован. Поставщик не сможет его увидеть, но при необходимости сможет сбросить.
+        </p>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <input type="password" id="newPersonalCode1" placeholder="Введите новый код (мин. 4 символа)" style="text-align: center; font-size: 15px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 20px;">
+            <input type="password" id="newPersonalCode2" placeholder="Повторите новый код" style="text-align: center; font-size: 15px;"
+                onkeydown="if(event.key==='Enter') savePersonalCode()">
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeChangeCodeModal()">Отмена</button>
+            <button type="button" class="btn" style="flex: 1;" onclick="savePersonalCode()">Сохранить</button>
+        </div>
+    </div>
+</div>
     
 <script>
-            const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
+    
+const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="square"><path d="M90 40H330M90 40V465H250C325 465 375 415 375 340C375 265 325 215 250 215H90M25 345H255"/></svg>`;
 
     function showNotice(text, title = 'Внимание', icon = '⚠️') {
         document.getElementById('noticeTitle').textContent = title;
@@ -622,6 +645,10 @@
             promptResolver(isSubmit ? val : null);
             promptResolver = null;
         }
+    }
+    async function hashCode(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
     const DEFAULT_SETTINGS = {
@@ -751,9 +778,13 @@
         }
     }
 
-    function loginBuyer() {
+        async function loginBuyer() {
         const code = document.getElementById('accessCodeInput').value.trim();
-        const found = clients.find(c => c.code === code);
+        if (!code) return;
+        const codeHash = await hashCode(code);
+
+        // Ищем либо по личному хэшу (если клиент уже сменил код), либо по открытому коду админа
+        const found = clients.find(c => c.codeHash ? c.codeHash === codeHash : c.code === code);
         if (!found) {
             showNotice('Неверный код доступа! Проверьте правильность ввода.', 'Ошибка входа', '🔑');
             return;
@@ -777,6 +808,51 @@
         updateCart();
         renderBuyerOrders();
     }
+
+    function openChangeCodeModal() {
+        document.getElementById('newPersonalCode1').value = '';
+        document.getElementById('newPersonalCode2').value = '';
+        document.getElementById('changeCodeModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('newPersonalCode1').focus(), 50);
+    }
+
+    function closeChangeCodeModal() {
+        document.getElementById('changeCodeModal').style.display = 'none';
+    }
+
+    async function savePersonalCode() {
+        const c1 = document.getElementById('newPersonalCode1').value.trim();
+        const c2 = document.getElementById('newPersonalCode2').value.trim();
+
+        if (c1.length < 4) {
+            showNotice('Новый код должен содержать минимум 4 символа.', 'Слишком короткий код', '⚠️');
+            return;
+        }
+        if (c1 !== c2) {
+            showNotice('Введенные коды не совпадают!', 'Ошибка', '⚠️');
+            return;
+        }
+
+        const newHash = await hashCode(c1);
+        const isDuplicate = clients.some(c => c.id !== currentClient.id && (c.codeHash === newHash || c.code === c1));
+        if (isDuplicate) {
+            showNotice('Этот код недоступен, придумайте другую комбинацию.', 'Выберите другой код', '⚠️');
+            return;
+        }
+
+        const idx = clients.findIndex(c => c.id === currentClient.id);
+        if (idx >= 0) {
+            clients[idx].codeHash = newHash;
+            clients[idx].code = ''; // Удаляем открытый код, чтобы администратор его не видел
+            currentClient = clients[idx];
+            localStorage.setItem('b2b_clients', JSON.stringify(clients));
+            renderClientsTable();
+        }
+
+        closeChangeCodeModal();
+        showNotice('Ваш личный код доступа успешно установлен и зашифрован!', 'Код изменен', '✅');
+    }
+
 
     function logoutBuyer() {
         currentClient = null;
@@ -1244,7 +1320,7 @@
         reader.readAsDataURL(file);
     }
 
-        function renderClientsTable() {
+         function renderClientsTable() {
         const tbody = document.getElementById('clientsTableBody');
         const search = (document.getElementById('clientSearchInput')?.value || '').toLowerCase();
         const condFilter = document.getElementById('clientConditionFilter')?.value || 'all';
@@ -1253,7 +1329,7 @@
         let list = clients.map((c, idx) => ({ c, idx }));
 
         list = list.filter(({ c }) => {
-            const matchText = c.name.toLowerCase().includes(search) || String(c.code).toLowerCase().includes(search);
+            const matchText = c.name.toLowerCase().includes(search) || String(c.code || '').toLowerCase().includes(search);
             let matchCond = true;
             if (condFilter === 'has_discount') matchCond = c.discount > 0;
             else if (condFilter === 'has_delay') matchCond = c.delayDays > 0;
@@ -1269,29 +1345,39 @@
             return;
         }
 
-        tbody.innerHTML = list.map(({ c, idx }) => `
-                                 <tr>
-                <td><strong>${c.name}</strong></td>
-                <td><code>${c.code}</code></td>
-                <td>${c.discount}%</td>
-                <td>${c.delayDays} дн.</td>
-                <td>
-                    <div style="display: flex; gap: 6px; align-items: center;">
-                        <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editClient(${idx})">Изменить</button>
-                        <button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button>
-                    </div>
-                </td>
-            </tr>
-        `).join('');
-    }
+        tbody.innerHTML = list.map(({ c, idx }) => {
+            const codeDisplay = c.codeHash 
+                ? `<span class="badge badge-green">🔒 Личный код (скрыт)</span>` 
+                : `<code>${c.code}</code>`;
+            const resetBtn = c.codeHash 
+                ? `<button class="btn btn-outline" style="padding:4px 10px; font-size:12px; color: var(--primary);" onclick="resetClientCode(${idx})">Сбросить код</button>` 
+                : '';
 
+            return `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${codeDisplay}</td>
+                    <td>${c.discount}%</td>
+                    <td>${c.delayDays} дн.</td>
+                    <td>
+                        <div style="display: flex; gap: 6px; align-items: center;">
+                            ${resetBtn}
+                            <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editClient(${idx})">Изменить</button>
+                            <button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
 
     function editClient(idx) {
         const c = clients[idx];
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name;
         document.getElementById('newClientRequisites').value = c.requisites || '';
-        document.getElementById('newClientCode').value = c.code;
+        document.getElementById('newClientCode').value = c.code || '';
+        document.getElementById('newClientCode').placeholder = c.codeHash ? 'Личный код скрыт (введите новый для сброса)' : '1001';
         document.getElementById('newClientDiscount').value = c.discount;
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
@@ -1305,18 +1391,36 @@
         const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
         const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
 
-        if (!name || !code) {
-            showNotice('Укажите название клиента и код доступа!', 'Заполните поля', '⚠️');
+        if (!name) {
+            showNotice('Укажите название клиента!', 'Заполните поля', '⚠️');
             return;
         }
 
-        const clientObj = { id: editId ? Number(editId) : Date.now(), name, requisites, code, discount, delayDays };
-
         if (editId) {
             const idx = clients.findIndex(c => String(c.id) === String(editId));
-            if (idx >= 0) clients[idx] = clientObj;
+            if (idx >= 0) {
+                const existing = clients[idx];
+                if (!code && !existing.codeHash) {
+                    showNotice('Укажите код доступа для клиента!', 'Заполните поля', '⚠️');
+                    return;
+                }
+                clients[idx] = {
+                    ...existing,
+                    name,
+                    requisites,
+                    discount,
+                    delayDays,
+                    // Если админ ввел новый код в поле при редактировании — сбрасываем личный хэш клиента
+                    code: code ? code : existing.code,
+                    codeHash: code ? '' : existing.codeHash
+                };
+            }
         } else {
-            clients.push(clientObj);
+            if (!code) {
+                showNotice('Укажите код доступа для нового клиента!', 'Заполните поля', '⚠️');
+                return;
+            }
+            clients.push({ id: Date.now(), name, requisites, code, codeHash: '', discount, delayDays });
         }
 
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
@@ -1326,8 +1430,22 @@
         document.getElementById('newClientName').value = '';
         document.getElementById('newClientRequisites').value = '';
         document.getElementById('newClientCode').value = '';
+        document.getElementById('newClientCode').placeholder = '1001';
         document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
+
+    async function resetClientCode(idx) {
+        const c = clients[idx];
+        const newCode = await showPrompt(`Введите новый временный код доступа для «${c.name}»:`, 'Сброс кода клиента');
+        if (!newCode || !newCode.trim()) return;
+
+        clients[idx].code = newCode.trim();
+        clients[idx].codeHash = '';
+        localStorage.setItem('b2b_clients', JSON.stringify(clients));
+        renderClientsTable();
+        showNotice(`Личный код клиента «${c.name}» сброшен. Новый временный код: ${newCode.trim()}`, 'Код сброшен', '✅');
+    }
+
 
     async function deleteClient(idx) {
         const c = clients[idx];
