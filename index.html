@@ -862,7 +862,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         document.getElementById('catalogBox').classList.add('hidden');
         document.getElementById('accessCodeInput').value = '';
     }
-           function downloadClientPriceExcel() {
+         function downloadClientPriceExcel() {
         if (!currentClient) return;
         if (!products || products.length === 0) {
             showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄');
@@ -897,9 +897,27 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [
-            { wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 54 },
-            { wch: 10 }, { wch: 18 }, { wch: 22 }
+            { wch: 4 },
+            { wch: 13 },
+            { wch: 15 },
+            { wch: 36 },
+            { wch: 7 },
+            { wch: 11 },
+            { wch: 12 }
         ];
+
+        ws['!pageSetup'] = {
+            paperSize: 9,
+            orientation: 'portrait',
+            fitToWidth: 1,
+            fitToHeight: 0
+        };
+        ws['!sheetViews'] = [{ showGridLines: true }];
+        ws['!margins'] = {
+            left: 0.3, right: 0.3,
+            top: 0.4, bottom: 0.4,
+            header: 0.2, footer: 0.2
+        };
 
         ws['!merges'] = [
             { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
@@ -948,10 +966,16 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         }
 
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Прайс-лист EUR");
+        wb.SheetNames.push("Прайс-лист EUR");
+        wb.Sheets["Прайс-лист EUR"] = ws;
+        wb.Workbook = { Views: [{ RTL: false }] };
+        if (!ws['!props']) ws['!props'] = {};
+        ws['!props'].fitToPage = true;
+
         const safeClientName = currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
         XLSX.writeFile(wb, `Price_EUR_${safeClientName}_${today.replace(/\./g, '-')}.xlsx`);
     }
+
 
     function populateCategories() {
         const select = document.getElementById('categoryFilter');
