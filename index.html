@@ -191,18 +191,17 @@
 
         </div>
 
-                <div id="catalogBox" class="hidden">
+                        <div id="catalogBox" class="hidden">
             <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; gap: 12px; flex-wrap: wrap;">
                 <div>
                     Вы вошли как: <strong id="clientNameDisplay"></strong> 
                     <span class="badge badge-green" id="clientDiscountDisplay"></span>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-success" onclick="downloadClientPriceExcel()">📥 Сформировать прайс-лист (EUR)</button>
                     <button class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>
-                    <button class="btn btn-outline" onclick="logoutBuyer()">Сменить клиента</button>
                 </div>
             </div>
-
 
 
             <div class="buyer-layout">
@@ -863,6 +862,99 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         document.getElementById('catalogBox').classList.add('hidden');
         document.getElementById('accessCodeInput').value = '';
     }
+        function downloadClientPriceExcel() {
+        if (!currentClient) return;
+        if (!products || products.length === 0) {
+            showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄');
+            return;
+        }
+
+        const discount = currentClient.discount || 0;
+        const today = new Date().toLocaleDateString('ru-RU');
+
+        const rows = [
+            [`ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}`],
+            [`Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}`],
+            [],
+            ["№", "Артикул", "Категория", "Наименование товара", "Ед. изм.", "Наличие", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
+        ];
+
+        let idx = 1;
+        products.forEach(p => {
+            const avail = getAvailableStock(p.sku);
+            const baseEur = +p.price.toFixed(2);
+            const personalEur = +(baseEur * (1 - discount / 100)).toFixed(2);
+
+            rows.push([
+                idx++,
+                p.sku,
+                p.category || "Общий каталог",
+                p.name,
+                p.unit || "шт.",
+                avail > 0 ? `${avail} ${p.unit || 'шт.'}` : "Под заказ (0)",
+                baseEur,
+                personalEur
+            ]);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [
+            { wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 52 },
+            { wch: 10 }, { wch: 15 }, { wch: 18 }, { wch: 22 }
+        ];
+
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
+        ];
+
+        const borderThin = {
+            top: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } }
+        };
+        const styleTitle = { font: { name: "Arial", sz: 12, bold: true } };
+        const styleSub = { font: { name: "Arial", sz: 10, italic: true } };
+        const styleHeader = {
+            font: { name: "Arial", sz: 10, bold: true },
+            fill: { fgColor: { rgb: "F3F4F6" } },
+            border: borderThin,
+            alignment: { horizontal: "center", vertical: "center", wrapText: true }
+        };
+        const styleCell = {
+            font: { name: "Arial", sz: 10 },
+            border: borderThin,
+            alignment: { vertical: "center", wrapText: true }
+        };
+        const stylePriceHighlight = {
+            font: { name: "Arial", sz: 10, bold: true, color: { rgb: "1E40AF" } },
+            border: borderThin,
+            alignment: { horizontal: "right", vertical: "center" }
+        };
+
+        if (ws['A1']) ws['A1'].s = styleTitle;
+        if (ws['A2']) ws['A2'].s = styleSub;
+
+        const headerRowIdx = 3;
+        const lastRowIdx = headerRowIdx + products.length;
+
+        for (let r = headerRowIdx; r <= lastRowIdx; r++) {
+            for (let c = 0; c <= 7; c++) {
+                const cellRef = XLSX.utils.encode_cell({ r, c });
+                if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
+                if (r === headerRowIdx) ws[cellRef].s = styleHeader;
+                else if (c === 7) ws[cellRef].s = stylePriceHighlight;
+                else ws[cellRef].s = styleCell;
+            }
+        }
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Прайс-лист EUR");
+        const safeClientName = currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
+        XLSX.writeFile(wb, `Price_EUR_${safeClientName}_${today.replace(/\./g, '-')}.xlsx`);
+    }
+
 
     function populateCategories() {
         const select = document.getElementById('categoryFilter');
