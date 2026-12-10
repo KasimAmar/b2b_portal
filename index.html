@@ -1028,10 +1028,10 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             <head>
                 <meta charset="UTF-8">
                 <title>Прайс-лист ${settings.companyName} — ${currentClient.name}</title>
-                                <style>
+           <style>
                     @page {
                         size: A4 portrait;
-                        margin: 12mm 14mm;
+                        margin: 0;
                     }
                     * {
                         box-sizing: border-box;
@@ -1045,7 +1045,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
                     }
                     @media print {
                         body {
-                            padding: 0;
+                            padding: 12mm 14mm;
                         }
                     }
                     .header-info { margin-bottom: 12px; line-height: 1.4; font-size: 11px; }
