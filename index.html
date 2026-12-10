@@ -932,112 +932,120 @@
     }
 
     function populateCategories() {
-        const select = document.getElementById('categoryFilter');
-        if (!select) return;
-        const previousValue = select.value;
-        const cats = [...new Set(products.map(p => String(p.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
-        select.innerHTML = '<option value="">Все категории</option>' + cats.map(c => {
-            const safe = c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            return `<option value="${safe}">${safe}</option>`;
+    const select = document.getElementById('categoryFilter');
+    if (!select) return;
+    const previousValue = select.value;
+    const cats = [...new Set(
+        (products || [])
+            .map(p => String(p.category || '').trim())
+            .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, 'ru'));
+
+    select.innerHTML = '<option value="">Все категории</option>' + cats.map(c => {
+        const safe = c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<option value="${safe}">${safe}</option>`;
+    }).join('');
+
+    if (cats.includes(previousValue)) {
+        select.value = previousValue;
+    }
+}
+
+function renderCatalog(resetPage = false) {
+    if (resetPage) currentPage = 1;
+
+    const searchEl = document.getElementById('searchInput');
+    const catEl = document.getElementById('categoryFilter');
+    const stockEl = document.getElementById('stockFilter');
+    const sortEl = document.getElementById('priceSort');
+    const tbody = document.getElementById('catalogTableBody');
+
+    if (!tbody) return;
+
+    const search = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    const cat = (catEl ? catEl.value : '').trim();
+    const stockMode = stockEl ? stockEl.value : 'all';
+    const sortMode = sortEl ? sortEl.value : 'default';
+
+    let filtered = (products || []).filter(p => {
+        const sku = String(p.sku || '').toLowerCase();
+        const name = String(p.name || '').toLowerCase();
+        const prodCat = String(p.category || '').trim();
+
+        const matchText = !search || sku.includes(search) || name.includes(search);
+        const matchCat = !cat || prodCat === cat;
+
+        const avail = Number(getAvailableStock(p.sku)) || 0;
+        let matchStock = true;
+        if (stockMode === 'in_stock') matchStock = avail > 0;
+        else if (stockMode === 'low') matchStock = avail > 0 && avail <= 10;
+        else if (stockMode === 'out') matchStock = avail === 0;
+
+        return matchText && matchCat && matchStock;
+    });
+
+    if (sortMode === 'asc') {
+        filtered.sort((a, b) => (parseFloat(a.price) || 0) - (parseFloat(b.price) || 0));
+    } else if (sortMode === 'desc') {
+        filtered.sort((a, b) => (parseFloat(b.price) || 0) - (parseFloat(a.price) || 0));
+    }
+
+    const totalItems = filtered.length;
+    const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+    if (paginatedItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">По вашему запросу товары не найдены</td></tr>';
+    } else {
+        tbody.innerHTML = paginatedItems.map(p => {
+            const basePrice = parseFloat(p.price) || 0;
+            const personalPrice = getClientPrice(basePrice);
+            const qty = cart[p.sku] || '';
+            const u = p.unit || 'шт.';
+            const avail = Number(getAvailableStock(p.sku)) || 0;
+
+            let stockBadge = `<span class="badge badge-green">${avail} ${u}</span>`;
+            if (avail === 0) stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
+            else if (avail <= 10) stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
+
+            const safeSku = String(p.sku).replace(/'/g, "\\'");
+            const baseByn = (basePrice * (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100)).toFixed(2);
+
+            return `<tr>
+                <td><strong>${p.sku}</strong></td>
+                <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
+                <td style="text-align: center;">${stockBadge}</td>
+                <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${baseByn}${BYN_ICON}</td>
+                <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
+                <td>
+                    <input type="number" class="qty-input" min="0" value="${qty}" 
+                        onchange="setCartQty('${safeSku}', this.value)" placeholder="0">
+                </td>
+            </tr>`;
         }).join('');
-        if (cats.includes(previousValue)) select.value = previousValue;
     }
 
-    function getClientPrice(basePriceEur) {
-        const discount = currentClient ? currentClient.discount : 0;
-        const rate = (settings.eurRate || 1) * (1 + (settings.rateMarkup || 0) / 100);
-        const priceByn = basePriceEur * rate;
-        return +(priceByn * (1 - discount / 100)).toFixed(2);
-    }
-
-    let currentPage = 1;
-    const ITEMS_PER_PAGE = 20;
-
-    function changePage(page) {
-        currentPage = page;
-        renderCatalog(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderCatalog(resetPage = false) {
-        if (resetPage) currentPage = 1;
-
-        const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-        const cat = (document.getElementById('categoryFilter')?.value || '').trim();
-        const stockMode = document.getElementById('stockFilter')?.value || 'all';
-        const sortMode = document.getElementById('priceSort')?.value || 'default';
-        const tbody = document.getElementById('catalogTableBody');
-        if (!tbody) return;
-
-        let filtered = products.filter(p => {
-            const matchText = !search || String(p.sku || '').toLowerCase().includes(search) || String(p.name || '').toLowerCase().includes(search);
-            const matchCat = !cat || String(p.category || '').trim() === cat;
-            const avail = getAvailableStock(p.sku);
-            let matchStock = true;
-            if (stockMode === 'in_stock') matchStock = avail > 0;
-            else if (stockMode === 'low') matchStock = avail > 0 && avail <= 10;
-            else if (stockMode === 'out') matchStock = avail === 0;
-            return matchText && matchCat && matchStock;
-        });
-
-        if (sortMode === 'asc') filtered.sort((a, b) => a.price - b.price);
-        else if (sortMode === 'desc') filtered.sort((a, b) => b.price - a.price);
-
-        const totalItems = filtered.length;
-        const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
-        if (currentPage > totalPages) currentPage = totalPages;
-
-        const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-        const paginatedItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
-
-        if (paginatedItems.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">По вашему запросу товары не найдены</td></tr>';
+    const pagContainer = document.getElementById('paginationControls');
+    if (pagContainer) {
+        if (totalItems === 0) {
+            pagContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Товары не найдены</span>';
         } else {
-            tbody.innerHTML = paginatedItems.map(p => {
-                const personalPrice = getClientPrice(p.price);
-                const qty = cart[p.sku] || '';
-                const u = p.unit || 'шт.';
-                const avail = getAvailableStock(p.sku);
-
-                let stockBadge = `<span class="badge badge-green">${avail} ${u}</span>`;
-                if (avail === 0) stockBadge = `<span class="badge" style="background:#fee2e2; color:#991b1b;">0 ${u}</span>`;
-                else if (avail <= 10) stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
-
-                const safeSku = String(p.sku).replace(/'/g, "\\'");
-                const baseByn = (p.price * settings.eurRate * (1 + (settings.rateMarkup || 0) / 100)).toFixed(2);
-
-                return `<tr>
-                    <td><strong>${p.sku}</strong></td>
-                    <td>${p.name}<br><small style="color:var(--text-muted)">${p.category || ''}</small></td>
-                    <td style="text-align: center;">${stockBadge}</td>
-                    <td class="price-cell" style="color: var(--text-muted); text-decoration: line-through;">${baseByn}${BYN_ICON}</td>
-                    <td class="price-cell" style="font-weight: 700; color: var(--primary);">${personalPrice.toFixed(2)}${BYN_ICON}</td>
-                    <td>
-                        <input type="number" class="qty-input" min="0" value="${qty}" 
-                            onchange="setCartQty('${safeSku}', this.value)" placeholder="0">
-                    </td>
-                </tr>`;
-            }).join('');
-        }
-
-        const pagContainer = document.getElementById('paginationControls');
-        if (pagContainer) {
-            if (totalItems === 0) {
-                pagContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 13px;">Товары не найдены</span>';
-            } else {
-                pagContainer.innerHTML = `<span style="font-size: 13px; color: var(--text-muted);">
-                    Показано <strong>${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, totalItems)}</strong> из <strong>${totalItems}</strong> позиций
-                </span>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
-                        ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← Назад</button>
-                    <span style="font-size: 13px; font-weight: 600;">Стр. ${currentPage} из ${totalPages}</span>
-                    <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
-                        ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Вперед →</button>
-                </div>`;
-            }
+            pagContainer.innerHTML = `<span style="font-size: 13px; color: var(--text-muted);">
+                Показано <strong>${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, totalItems)}</strong> из <strong>${totalItems}</strong> позиций
+            </span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                    ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">← Назад</button>
+                <span style="font-size: 13px; font-weight: 600;">Стр. ${currentPage} из ${totalPages}</span>
+                <button type="button" class="btn btn-outline" style="padding: 6px 12px;" 
+                    ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Вперед →</button>
+            </div>`;
         }
     }
+}
 
     function setCartQty(sku, val) {
         const qty = parseInt(val, 10) || 0;
