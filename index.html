@@ -440,6 +440,20 @@
                 </div>
                 <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
+            <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
+                <select id="clientConditionFilter" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
+                    <option value="all">Все клиенты</option>
+                    <option value="has_discount">Со скидкой (> 0%)</option>
+                    <option value="has_delay">С отсрочкой (> 0 дн.)</option>
+                </select>
+                <select id="clientSort" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
+                    <option value="default">Без сортировки</option>
+                    <option value="name_asc">По названию (А–Я)</option>
+                    <option value="discount_desc">Скидка: больше ↓</option>
+                    <option value="delay_desc">Отсрочка: больше ↓</option>
+                </select>
+            </div>
 
 
 
@@ -461,6 +475,23 @@
             <p style="font-size: 13px; color: var(--text-muted); margin-top: -6px;">
                 Активные резервы автоматически уменьшают доступный остаток для других клиентов до истечения срока или оплаты.
             </p>
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="orderSearchInput" placeholder="Поиск по № счета, клиенту или артикулу..." oninput="renderOrdersTable()" style="flex: 2; min-width: 220px;">
+                <select id="orderStatusFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
+                    <option value="all">Все статусы</option>
+                    <option value="reserved">Активный резерв</option>
+                    <option value="expired">Резерв истек</option>
+                    <option value="paid">Оплачен</option>
+                    <option value="cancelled">Отменен</option>
+                </select>
+                <select id="orderSort" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
+                    <option value="newest">Сначала новые ↓</option>
+                    <option value="oldest">Сначала старые ↑</option>
+                    <option value="sum_desc">Сумма: дороже ↓</option>
+                    <option value="sum_asc">Сумма: дешевле ↑</option>
+                </select>
+            </div>
+
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -1213,9 +1244,32 @@
         reader.readAsDataURL(file);
     }
 
-    function renderClientsTable() {
+        function renderClientsTable() {
         const tbody = document.getElementById('clientsTableBody');
-        tbody.innerHTML = clients.map((c, idx) => `
+        const search = (document.getElementById('clientSearchInput')?.value || '').toLowerCase();
+        const condFilter = document.getElementById('clientConditionFilter')?.value || 'all';
+        const sortMode = document.getElementById('clientSort')?.value || 'default';
+
+        let list = clients.map((c, idx) => ({ c, idx }));
+
+        list = list.filter(({ c }) => {
+            const matchText = c.name.toLowerCase().includes(search) || String(c.code).toLowerCase().includes(search);
+            let matchCond = true;
+            if (condFilter === 'has_discount') matchCond = c.discount > 0;
+            else if (condFilter === 'has_delay') matchCond = c.delayDays > 0;
+            return matchText && matchCond;
+        });
+
+        if (sortMode === 'name_asc') list.sort((a, b) => a.c.name.localeCompare(b.c.name));
+        else if (sortMode === 'discount_desc') list.sort((a, b) => b.c.discount - a.c.discount);
+        else if (sortMode === 'delay_desc') list.sort((a, b) => b.c.delayDays - a.c.delayDays);
+
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Клиенты не найдены</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = list.map(({ c, idx }) => `
             <tr>
                 <td><strong>${c.name}</strong></td>
                 <td><code>${c.code}</code></td>
@@ -1228,6 +1282,7 @@
             </tr>
         `).join('');
     }
+
 
     function editClient(idx) {
         const c = clients[idx];
@@ -1511,17 +1566,41 @@
     }
 
     renderAdminProducts();
-    function renderOrdersTable() {
+        function renderOrdersTable() {
         const tbody = document.getElementById('ordersTableBody');
         if (!tbody) return;
         const now = Date.now();
 
-        if (orders.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Заказов пока нет</td></tr>';
+        const search = (document.getElementById('orderSearchInput')?.value || '').toLowerCase();
+        const statusFilter = document.getElementById('orderStatusFilter')?.value || 'all';
+        const sortMode = document.getElementById('orderSort')?.value || 'newest';
+
+        let filtered = orders.filter(o => {
+            const itemsText = o.items.map(i => `${i.sku} ${i.name}`).join(' ').toLowerCase();
+            const matchText = String(o.invoiceNum).includes(search) ||
+                              o.clientName.toLowerCase().includes(search) ||
+                              itemsText.includes(search);
+
+            let matchStatus = true;
+            if (statusFilter === 'paid') matchStatus = o.status === 'paid';
+            else if (statusFilter === 'cancelled') matchStatus = o.status === 'cancelled';
+            else if (statusFilter === 'expired') matchStatus = o.status === 'reserved' && o.expiresAt <= now;
+            else if (statusFilter === 'reserved') matchStatus = o.status === 'reserved' && o.expiresAt > now;
+
+            return matchText && matchStatus;
+        });
+
+        if (sortMode === 'oldest') filtered.sort((a, b) => a.id - b.id);
+        else if (sortMode === 'sum_desc') filtered.sort((a, b) => b.totalWithVat - a.totalWithVat);
+        else if (sortMode === 'sum_asc') filtered.sort((a, b) => a.totalWithVat - b.totalWithVat);
+        else filtered.sort((a, b) => b.id - a.id);
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Заказы не найдены</td></tr>';
             return;
         }
 
-        tbody.innerHTML = orders.map(o => {
+        tbody.innerHTML = filtered.map(o => {
             const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
             let statusHtml = '';
             let actionsHtml = '';
@@ -1560,6 +1639,7 @@
             `;
         }).join('');
     }
+
 
     async function confirmOrderPaid(orderId) {
         const order = orders.find(o => o.id === orderId);
