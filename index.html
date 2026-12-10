@@ -1374,13 +1374,25 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         }).join('');
     }
 
-    function editClient(idx) {
+        function editClient(idx) {
         const c = clients[idx];
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name;
         document.getElementById('newClientRequisites').value = c.requisites || '';
-        document.getElementById('newClientCode').value = c.code || '';
-        document.getElementById('newClientCode').placeholder = c.codeHash ? 'Личный код скрыт (введите новый для сброса)' : '1001';
+        
+        const codeInput = document.getElementById('newClientCode');
+        if (c.codeHash) {
+            codeInput.value = '';
+            codeInput.placeholder = '🔒 Защищен (только сброс)';
+            codeInput.disabled = true;
+            codeInput.style.backgroundColor = '#f3f4f6';
+        } else {
+            codeInput.value = c.code || '';
+            codeInput.placeholder = '1001';
+            codeInput.disabled = false;
+            codeInput.style.backgroundColor = '';
+        }
+
         document.getElementById('newClientDiscount').value = c.discount;
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
@@ -1390,7 +1402,8 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const editId = document.getElementById('editClientId').value;
         const name = document.getElementById('newClientName').value.trim();
         const requisites = document.getElementById('newClientRequisites').value.trim();
-        const code = document.getElementById('newClientCode').value.trim();
+        const codeInput = document.getElementById('newClientCode');
+        const code = codeInput.value.trim();
         const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
         const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
 
@@ -1403,7 +1416,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             const idx = clients.findIndex(c => String(c.id) === String(editId));
             if (idx >= 0) {
                 const existing = clients[idx];
-                if (!code && !existing.codeHash) {
+                if (!existing.codeHash && !code) {
                     showNotice('Укажите код доступа для клиента!', 'Заполните поля', '⚠️');
                     return;
                 }
@@ -1413,9 +1426,9 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
                     requisites,
                     discount,
                     delayDays,
-                    // Если админ ввел новый код в поле при редактировании — сбрасываем личный хэш клиента
-                    code: code ? code : existing.code,
-                    codeHash: code ? '' : existing.codeHash
+                    // Если у клиента свой личный код — не трогаем его при редактировании карточки
+                    code: existing.codeHash ? '' : code,
+                    codeHash: existing.codeHash || ''
                 };
             }
         } else {
@@ -1429,11 +1442,14 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
         
+        // Возвращаем форму в исходное состояние для добавления нового клиента
         document.getElementById('editClientId').value = '';
         document.getElementById('newClientName').value = '';
         document.getElementById('newClientRequisites').value = '';
-        document.getElementById('newClientCode').value = '';
-        document.getElementById('newClientCode').placeholder = '1001';
+        codeInput.value = '';
+        codeInput.placeholder = '1001';
+        codeInput.disabled = false;
+        codeInput.style.backgroundColor = '';
         document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
 
