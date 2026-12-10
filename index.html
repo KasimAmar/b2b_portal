@@ -136,10 +136,11 @@
         body.crm-redesigned .btn-outline{border:1px solid #cbd9ee!important;color:#1764d5!important;background:#fff!important}
         body.crm-redesigned .btn-success{background:#079767!important}.btn-danger{background:#dc3545!important}
         body.crm-redesigned table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}body.crm-redesigned th{background:#f3f6fb;color:#65728a;font-weight:700;padding:12px 13px;border-bottom:1px solid #e5eaf2;white-space:nowrap}body.crm-redesigned td{padding:12px 13px;border-bottom:1px solid #edf0f5;color:#26334d}body.crm-redesigned tbody tr:hover{background:#f8faff}body.crm-redesigned .badge{border-radius:999px;padding:5px 10px;font-weight:700}
-        body.crm-redesigned #buyerView .buyer-layout{grid-template-columns:minmax(0,1fr) minmax(300px,360px)!important;gap:16px!important;align-items:start!important}
-        body.crm-redesigned #buyerView .buyer-layout>.card{min-width:0}
-        body.crm-redesigned #buyerView .cart-panel{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+        body.crm-redesigned #buyerView .buyer-layout{display:flex!important;gap:16px!important;align-items:flex-start!important}
+        body.crm-redesigned #buyerView .buyer-layout>.card:first-child{flex:1 1 auto;min-width:0}
+        body.crm-redesigned #buyerView .cart-panel{flex:0 0 340px;width:340px;position:static!important;max-height:none!important;overflow:visible!important}
         body.crm-redesigned #buyerView #searchInput{min-width:190px}
+
         body.crm-redesigned #buyerView select{-webkit-appearance:menulist;appearance:menulist;cursor:pointer}
 
         body.crm-redesigned #buyerView #searchInput{min-width:190px}
@@ -158,7 +159,7 @@
         .crm-nav button.active{position:relative}.crm-nav button.active:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:#fff}
         .crm-page .card{margin-bottom:16px}#crmBuyerDashboard{margin-bottom:16px}
         #buyerView select, #adminView select { min-width: 140px; max-width: 100%; text-overflow: ellipsis; }
-        @media(max-width:1100px){body.crm-redesigned{padding-left:218px}.crm-sidebar{width:218px}.crm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.crm-redesigned #buyerView .buyer-layout{grid-template-columns:minmax(0,1fr)!important}body.crm-redesigned #buyerView .cart-panel{position:static;max-height:none}}
+        @media(max-width:1100px){body.crm-redesigned{padding-left:218px}.crm-sidebar{width:218px}.crm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.crm-redesigned #buyerView .buyer-layout{flex-direction:column!important}body.crm-redesigned #buyerView .cart-panel{width:100%;flex:1 1 auto}}
         @media(max-width:720px){body.crm-redesigned{padding-left:0;padding-bottom:72px}.crm-sidebar{inset:auto 0 0;width:100%;height:66px;padding:6px 8px;flex-direction:row;align-items:center;justify-content:center}.crm-brand,.crm-nav-label,.crm-sidebar-spacer,.crm-user{display:none}.crm-nav{width:100%;display:flex;flex-direction:row;justify-content:space-around;gap:4px}.crm-nav button{width:auto;flex:1;justify-content:center;flex-direction:column;gap:3px;padding:7px 3px;font-size:10px}.crm-nav .nav-ico{font-size:16px}.crm-container,body.crm-redesigned .container{padding:14px 12px 30px}.crm-top-actions{display:none}.crm-dashboard-banner{padding:19px 17px;min-height:110px}.crm-dashboard-banner h1{font-size:20px}.crm-banner-chip{display:none}.crm-stats{gap:9px}.crm-quick-actions,.crm-admin-overview{grid-template-columns:1fr}}
     </style>
 </head>
