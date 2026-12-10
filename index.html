@@ -184,10 +184,12 @@
         <div id="loginBox" class="card" style="max-width: 420px; margin: 40px auto; text-align: center;">
             <h3>Вход для оптовых клиентов</h3>
             <p style="color: var(--text-muted); font-size: 14px;">Введите персональный код доступа для отображения ваших индивидуальных цен.</p>
-                     <div class="form-group">
-             <input type="text" id="accessCodeInput" placeholder="Введите ваш код доступа" style="text-align: center; font-size: 16px;">
-         </div>
-         <button class="btn" style="width: 100%;" onclick="loginBuyer()">Войти в прайс-лист</button>
+           <div class="form-group">
+    <input type="text" id="accessCodeInput" placeholder="Введите ваш код доступа" style="text-align: center; font-size: 16px;" 
+        onkeydown="if(event.key==='Enter') loginBuyer()">
+    </div>
+    <button class="btn" style="width: 100%;" onclick="loginBuyer()">Войти в прайс-лист</button>
+
 
         </div>
 
@@ -228,17 +230,17 @@
 
                     <div style="overflow-x: auto;">
                         <table>
-                            <thead>
-                                                                <tr>
-                                    <th>Артикул</th>
-                                    <th>Наименование</th>
-                                    <th style="text-align: center;">Остаток</th>
-                                    <th style="white-space: nowrap;">Базовая цена (без НДС)</th>
-                                    <th style="white-space: nowrap;">Ваша цена (без НДС)</th>
-                                    <th style="white-space: nowrap;">Заказ (шт.)</th>
-                                </tr>
+                  <thead>
+    <tr>
+        <th>Артикул</th>
+        <th>Наименование</th>
+        <th style="text-align: center;">Остаток</th>
+        <th style="white-space: nowrap;">Базовая цена<br><small style="font-weight: 400;">(без НДС)</small></th>
+        <th style="white-space: nowrap;">Ваша цена<br><small style="font-weight: 400;">(без НДС)</small></th>
+        <th style="white-space: nowrap;">Заказ (шт.)</th>
+    </tr>
+</thead>
 
-                            </thead>
                             <tbody id="catalogTableBody"></tbody>
                         </table>
                     </div>
