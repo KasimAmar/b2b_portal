@@ -862,7 +862,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         document.getElementById('catalogBox').classList.add('hidden');
         document.getElementById('accessCodeInput').value = '';
     }
-         function downloadClientPriceExcel() {
+            function downloadClientPriceExcel() {
         if (!currentClient) return;
         if (!products || products.length === 0) {
             showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄');
@@ -876,7 +876,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             [`ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}`],
             [`Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}`],
             [],
-            ["№", "Артикул", "Категория", "Наименование товара", "Ед. изм.", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
+            ["№", "Артикул", "Наименование товара", "Ед. изм.", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
         ];
 
         let idx = 1;
@@ -887,7 +887,6 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             rows.push([
                 idx++,
                 p.sku,
-                p.category || "Общий каталог",
                 p.name,
                 p.unit || "шт.",
                 baseEur,
@@ -897,31 +896,23 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [
-            { wch: 4 },
-            { wch: 13 },
-            { wch: 15 },
-            { wch: 36 },
-            { wch: 7 },
-            { wch: 11 },
-            { wch: 12 }
+            { wch: 4 },   // №
+            { wch: 18 },  // Артикул (помещается в одну строку)
+            { wch: 40 },  // Наименование товара
+            { wch: 6 },   // Ед. изм.
+            { wch: 10 },  // Базовая цена, EUR
+            { wch: 11 }   // Ваша цена, EUR
         ];
 
-        ws['!pageSetup'] = {
-            paperSize: 9,
-            orientation: 'portrait',
-            fitToWidth: 1,
-            fitToHeight: 0
-        };
-        ws['!sheetViews'] = [{ showGridLines: true }];
         ws['!margins'] = {
-            left: 0.3, right: 0.3,
-            top: 0.4, bottom: 0.4,
-            header: 0.2, footer: 0.2
+            left: 0.25, right: 0.25,
+            top: 0.3, bottom: 0.3,
+            header: 0.1, footer: 0.1
         };
 
         ws['!merges'] = [
-            { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
-            { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } }
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
         ];
 
         const borderThin = {
@@ -933,7 +924,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const styleTitle = { font: { name: "Arial", sz: 12, bold: true } };
         const styleSub = { font: { name: "Arial", sz: 10, italic: true } };
         const styleHeader = {
-            font: { name: "Arial", sz: 10, bold: true },
+            font: { name: "Arial", sz: 9, bold: true },
             fill: { fgColor: { rgb: "F3F4F6" } },
             border: borderThin,
             alignment: { horizontal: "center", vertical: "center", wrapText: true }
@@ -956,26 +947,20 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const lastRowIdx = headerRowIdx + products.length;
 
         for (let r = headerRowIdx; r <= lastRowIdx; r++) {
-            for (let c = 0; c <= 6; c++) {
+            for (let c = 0; c <= 5; c++) {
                 const cellRef = XLSX.utils.encode_cell({ r, c });
                 if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
                 if (r === headerRowIdx) ws[cellRef].s = styleHeader;
-                else if (c === 6) ws[cellRef].s = stylePriceHighlight;
+                else if (c === 5) ws[cellRef].s = stylePriceHighlight;
                 else ws[cellRef].s = styleCell;
             }
         }
 
         const wb = XLSX.utils.book_new();
-        wb.SheetNames.push("Прайс-лист EUR");
-        wb.Sheets["Прайс-лист EUR"] = ws;
-        wb.Workbook = { Views: [{ RTL: false }] };
-        if (!ws['!props']) ws['!props'] = {};
-        ws['!props'].fitToPage = true;
-
+        XLSX.utils.book_append_sheet(wb, ws, "Прайс-лист EUR");
         const safeClientName = currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
         XLSX.writeFile(wb, `Price_EUR_${safeClientName}_${today.replace(/\./g, '-')}.xlsx`);
     }
-
 
     function populateCategories() {
         const select = document.getElementById('categoryFilter');
