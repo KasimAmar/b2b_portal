@@ -2185,10 +2185,21 @@
             if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
         });
 
-        setMode('buyer');
+               setMode('buyer');
         if (dashboard && login && !login.classList.contains('hidden')) dashboard.style.display = 'none';
+
+        const sInp = document.getElementById('searchInput');
+        const cFil = document.getElementById('categoryFilter');
+        const stFil = document.getElementById('stockFilter');
+        const pSort = document.getElementById('priceSort');
+        if (sInp) sInp.oninput = () => renderCatalog(true);
+        if (cFil) cFil.onchange = () => renderCatalog(true);
+        if (stFil) stFil.onchange = () => renderCatalog(true);
+        if (pSort) pSort.onchange = () => renderCatalog(true);
+
         applySettingsToUI();
     })();
+
 </script>
 </body>
 </html>
