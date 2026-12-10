@@ -1136,20 +1136,8 @@
         }
     }
 
-    function setCartQty(sku, val, inputEl = null) {
+      function setCartQty(sku, val, inputEl = null) {
         let qty = parseInt(val, 10) || 0;
-        const prod = products.find(p => String(p.sku) === String(sku));
-        const avail = getAvailableStock(sku);
-        
-        if (prod && qty > avail) {
-            showNotice(
-                `Свободный остаток (с учетом резервов) составляет ${avail} ${prod.unit || 'шт.'} по артикулу ${sku}. Количество в заказе автоматически скорректировано.`,
-                'Ограничение по остатку',
-                '📦'
-            );
-            qty = avail;
-            if (inputEl) inputEl.value = qty > 0 ? qty : '';
-        }
 
         if (qty <= 0) {
             delete cart[sku];
@@ -1158,6 +1146,7 @@
         }
         updateCart();
     }
+
 
     function removeCartItem(sku) {
         delete cart[sku];
