@@ -820,7 +820,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         }
     }
 
-           function applySettingsToUI() {
+               function applySettingsToUI() {
         document.getElementById('headerCompanyName').textContent = settings.companyName;
         const effectiveRate = (settings.eurRate * (1 + (settings.rateMarkup || 0) / 100)).toFixed(4);
         const rateInfo = ` | Курс расчета: ${effectiveRate} BYN/EUR`;
@@ -833,15 +833,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         } else {
             logoImg.style.display = 'none';
         }
-                       const logoImg = document.getElementById('headerLogo');
-        if (settings.logo) {
-            logoImg.src = settings.logo;
-            logoImg.style.display = 'block';
-        } else {
-            logoImg.style.display = 'none';
-        }
 
-        // === ВСТАВИТЬ ЭТОТ БЛОК ===
         const sideBrandMark = document.querySelector('.crm-brand-mark');
         const sideBrandTitle = document.querySelector('.crm-brand strong');
         if (sideBrandMark) {
@@ -852,9 +844,6 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         if (sideBrandTitle && settings.companyName) {
             sideBrandTitle.textContent = settings.companyName;
         }
-        // ===========================
-
-        document.getElementById('adminCompanyName').value = settings.companyName;
 
         document.getElementById('adminCompanyName').value = settings.companyName;
         document.getElementById('adminPhone').value = settings.phone;
@@ -869,7 +858,6 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         updateRatePreview();
         const hintEl = document.getElementById('settingsSummaryHint');
         if (hintEl) hintEl.textContent = `(${settings.companyName} • Курс: ${effectiveRate} BYN)`;
-
     }
 
     function updateRatePreview() {
