@@ -1270,14 +1270,16 @@
         }
 
         tbody.innerHTML = list.map(({ c, idx }) => `
-            <tr>
+                                 <tr>
                 <td><strong>${c.name}</strong></td>
                 <td><code>${c.code}</code></td>
                 <td>${c.discount}%</td>
                 <td>${c.delayDays} дн.</td>
-                <td style="display: flex; gap: 6px;">
-                    <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editClient(${idx})">Изменить</button>
-                    <button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button>
+                <td>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editClient(${idx})">Изменить</button>
+                        <button class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteClient(${idx})">Удалить</button>
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -1525,14 +1527,16 @@
         ).slice(0, 100);
 
         tbody.innerHTML = filtered.map(p => `
-            <tr>
+                       <tr>
                 <td><strong>${p.sku}</strong></td>
                 <td>${p.name}</td>
                 <td>${p.price.toFixed(2)} €</td>
                 <td>${p.stock} шт.</td>
-                <td style="display: flex; gap: 6px;">
-                    <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Изменить</button>
-                    <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Удалить</button>
+                <td>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Изменить</button>
+                        <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSingleProduct('${p.sku.replace(/'/g, "\\'")}')">Удалить</button>
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -1627,6 +1631,7 @@
             }
 
             return `
+                            return `
                 <tr>
                     <td><strong>№ ${o.invoiceNum}</strong></td>
                     <td style="font-size: 12px;">${o.date}</td>
@@ -1634,7 +1639,7 @@
                     <td style="font-size: 12px; max-width: 260px;">${itemsSummary}</td>
                     <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
                     <td>${statusHtml}</td>
-                    <td style="display: flex; gap: 6px;">${actionsHtml}</td>
+                    <td><div style="display: flex; gap: 6px; align-items: center;">${actionsHtml}</div></td>
                 </tr>
             `;
         }).join('');
