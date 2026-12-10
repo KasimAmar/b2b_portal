@@ -862,7 +862,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         document.getElementById('catalogBox').classList.add('hidden');
         document.getElementById('accessCodeInput').value = '';
     }
-        function downloadClientPriceExcel() {
+           function downloadClientPriceExcel() {
         if (!currentClient) return;
         if (!products || products.length === 0) {
             showNotice('Каталог товаров пока пуст.', 'Прайс-лист пуст', '📄');
@@ -876,12 +876,11 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
             [`ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}`],
             [`Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}`],
             [],
-            ["№", "Артикул", "Категория", "Наименование товара", "Ед. изм.", "Наличие", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
+            ["№", "Артикул", "Категория", "Наименование товара", "Ед. изм.", "Базовая цена, EUR", `Ваша цена (-${discount}%), EUR`]
         ];
 
         let idx = 1;
         products.forEach(p => {
-            const avail = getAvailableStock(p.sku);
             const baseEur = +p.price.toFixed(2);
             const personalEur = +(baseEur * (1 - discount / 100)).toFixed(2);
 
@@ -891,7 +890,6 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
                 p.category || "Общий каталог",
                 p.name,
                 p.unit || "шт.",
-                avail > 0 ? `${avail} ${p.unit || 'шт.'}` : "Под заказ (0)",
                 baseEur,
                 personalEur
             ]);
@@ -899,13 +897,13 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [
-            { wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 52 },
-            { wch: 10 }, { wch: 15 }, { wch: 18 }, { wch: 22 }
+            { wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 54 },
+            { wch: 10 }, { wch: 18 }, { wch: 22 }
         ];
 
         ws['!merges'] = [
-            { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
-            { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } }
         ];
 
         const borderThin = {
@@ -940,11 +938,11 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const lastRowIdx = headerRowIdx + products.length;
 
         for (let r = headerRowIdx; r <= lastRowIdx; r++) {
-            for (let c = 0; c <= 7; c++) {
+            for (let c = 0; c <= 6; c++) {
                 const cellRef = XLSX.utils.encode_cell({ r, c });
                 if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
                 if (r === headerRowIdx) ws[cellRef].s = styleHeader;
-                else if (c === 7) ws[cellRef].s = stylePriceHighlight;
+                else if (c === 6) ws[cellRef].s = stylePriceHighlight;
                 else ws[cellRef].s = styleCell;
             }
         }
@@ -954,7 +952,6 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         const safeClientName = currentClient.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '_');
         XLSX.writeFile(wb, `Price_EUR_${safeClientName}_${today.replace(/\./g, '-')}.xlsx`);
     }
-
 
     function populateCategories() {
         const select = document.getElementById('categoryFilter');
