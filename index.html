@@ -393,127 +393,119 @@ body.crm-redesigned #buyerView #searchInput{min-width:190px}
     </div>
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
     <div id="adminView" class="hidden">
-                <div class="card" style="padding: 0;">
-            <details id="companySettingsAccordion">
-                <summary style="padding: 18px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
-                    <div>
-                        <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
-                        <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
-                    </div>
-                    <span class="btn btn-outline" style="padding: 5px 12px; font-size: 12px; pointer-events: none;">Развернуть / Свернуть ▾</span>
-                </summary>
-                <div style="padding: 0 20px 20px; border-top: 1px solid var(--border);">
-                    <div class="grid-2" style="margin-top: 16px;">
-                        <div class="form-group">
-                            <label>Название вашей компании</label>
-                            <input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'">
-                        </div>
-                        <div class="form-group">
-                            <label>Юридический адрес (для прайса и счетов)</label>
-                            <input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ...">
-                        </div>
-                        <div class="form-group">
-                            <label>УНП компании</label>
-                            <input type="text" id="adminUnp" placeholder="190000000">
-                        </div>
-                        <div class="form-group">
-                            <label>Сайт компании</label>
-                            <input type="text" id="adminWebsite" placeholder="www.furnova.by">
-                        </div>
-                        <div class="form-group">
-                            <label>Телефон отдела продаж</label>
-                            <input type="text" id="adminPhone" placeholder="+375 29 1234567">
-                        </div>
-                        <div class="form-group">
-                            <label>Минимальная сумма оптового заказа (руб.)</label>
-                            <input type="number" id="adminMinOrder" placeholder="0">
-                        </div>
-                        <div class="form-group">
-                            <label>Срок резерва по счету (часов)</label>
-                            <input type="number" id="adminReserveHours" value="48" min="1" max="720">
-                        </div>
-                        <div class="form-group">
-                            <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
-                            <div style="display: flex; gap: 8px; align-items: stretch;">
-                                <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
-                                <div style="position: relative; width: 95px; flex-shrink: 0;">
-                                    <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" title="Процент надбавки к курсу НБРБ" style="padding-right: 24px;">
-                                    <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
-                                </div>
-                                <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить курс с сайта НБРБ" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label>Логотип компании (PNG/JPG)</label>
-                            <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)">
-                        </div>
-                    </div>
-                    <button type="button" class="btn" onclick="saveSettings()">Сохранить настройки</button>
-                </div>
-            </details>
-        </div>
-
-        <div class="card" style="padding: 0;">
-            <details id="priceListAccordion">
-                <summary style="padding: 18px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
-                    <div>
-                        <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
-                        <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
-                    </div>
-                    <span class="btn btn-outline" style="padding: 5px 12px; font-size: 12px; pointer-events: none;">Развернуть / Свернуть ▾</span>
-                </summary>
-                <div style="padding: 0 20px 20px; border-top: 1px solid var(--border);">
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 14px;">
-                        Поддерживаются файлы <strong>.xlsx, .xls, .csv</strong>. После выбора файла укажите соответствие колонок.
-                    </p>
+                      <div class="card">
+            <div style="margin-bottom: 16px;">
+                <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
+                <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
+            </div>
+            <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                <div class="grid-2">
                     <div class="form-group">
-                        <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)">
+                        <label>Название вашей компании</label>
+                        <input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'">
                     </div>
-
-                    <div id="mappingArea" class="hidden" style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 12px;">
-                        <h4 style="margin-top: 0; margin-bottom: 12px;">Настройка колонок прайс-листа</h4>
-                        <div class="grid-3" id="mappingSelectors"></div>
-                        <div style="margin-top: 12px; overflow-x: auto;">
-                            <small style="color: var(--text-muted);">Предпросмотр первых строк файла:</small>
-                            <table id="previewTable" style="font-size: 12px; margin-top: 6px; background: white;"></table>
+                    <div class="form-group">
+                        <label>Юридический адрес (для прайса и счетов)</label>
+                        <input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ...">
+                    </div>
+                    <div class="form-group">
+                        <label>УНП компании</label>
+                        <input type="text" id="adminUnp" placeholder="190000000">
+                    </div>
+                    <div class="form-group">
+                        <label>Сайт компании</label>
+                        <input type="text" id="adminWebsite" placeholder="www.furnova.by">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон отдела продаж</label>
+                        <input type="text" id="adminPhone" placeholder="+375 29 1234567">
+                    </div>
+                    <div class="form-group">
+                        <label>Минимальная сумма оптового заказа (руб.)</label>
+                        <input type="number" id="adminMinOrder" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Срок резерва по счету (часов)</label>
+                        <input type="number" id="adminReserveHours" value="48" min="1" max="720">
+                    </div>
+                    <div class="form-group">
+                        <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
+                        <div style="display: flex; gap: 8px; align-items: stretch;">
+                            <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
+                            <div style="position: relative; width: 95px; flex-shrink: 0;">
+                                <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" title="Процент надбавки к курсу НБРБ" style="padding-right: 24px;">
+                                <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
+                            </div>
+                            <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" title="Обновить курс с сайта НБРБ" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
                         </div>
-                        <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="applyImportedPrice()">Применить загруженный прайс</button>
                     </div>
-
-                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-                        <h4 style="margin: 0;">Ручное управление товарами</h4>
-                        <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
-                    </div>
-
-                    <div class="grid-3" style="margin-bottom: 12px;">
-                        <input type="text" id="singleSku" placeholder="Артикул *">
-                        <input type="text" id="singleName" placeholder="Наименование товара *">
-                        <input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
-                        <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100">
-                        <input type="text" id="singleCat" placeholder="Категория (необязательно)">
-                        <button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
-                    </div>
-
-                    <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе по артикулу или названию..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
-                    <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Артикул</th>
-                                    <th>Наименование</th>
-                                    <th>Цена (EUR)</th>
-                                    <th>Остаток</th>
-                                    <th>Действие</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminProductsTableBody"></tbody>
-                        </table>
+                    <div class="form-group">
+                        <label>Логотип компании (PNG/JPG)</label>
+                        <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)">
                     </div>
                 </div>
-            </details>
+                <button type="button" class="btn" onclick="saveSettings()">Сохранить настройки</button>
+            </div>
         </div>
+
+
+                <div class="card">
+            <div style="margin-bottom: 16px;">
+                <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
+                <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
+            </div>
+            <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">
+                    Поддерживаются файлы <strong>.xlsx, .xls, .csv</strong>. После выбора файла укажите соответствие колонок.
+                </p>
+                <div class="form-group">
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelSelect(event)">
+                </div>
+
+                <div id="mappingArea" class="hidden" style="background: #f9fafb; padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 12px;">
+                    <h4 style="margin-top: 0; margin-bottom: 12px;">Настройка колонок прайс-листа</h4>
+                    <div class="grid-3" id="mappingSelectors"></div>
+                    <div style="margin-top: 12px; overflow-x: auto;">
+                        <small style="color: var(--text-muted);">Предпросмотр первых строк файла:</small>
+                        <table id="previewTable" style="font-size: 12px; margin-top: 6px; background: white;"></table>
+                    </div>
+                    <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="applyImportedPrice()">Применить загруженный прайс</button>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                    <h4 style="margin: 0;">Ручное управление товарами</h4>
+                    <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
+                </div>
+
+                <div class="grid-3" style="margin-bottom: 12px;">
+                    <input type="text" id="singleSku" placeholder="Артикул *">
+                    <input type="text" id="singleName" placeholder="Наименование товара *">
+                    <input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
+                    <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100">
+                    <input type="text" id="singleCat" placeholder="Категория (необязательно)">
+                    <button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
+                </div>
+
+                <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе по артикулу или названию..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
+                <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Артикул</th>
+                                <th>Наименование</th>
+                                <th>Цена (EUR)</th>
+                                <th>Остаток</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
 
             <div class="card">
             <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
