@@ -2310,28 +2310,52 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
     const dashboard=document.getElementById('crmBuyerDashboard');
     const modeBuyer=document.getElementById('crmSwitchBuyer');
     const modeAdmin=document.getElementById('crmSwitchAdmin');
-    function updateStats(){
-      const name=document.getElementById('clientNameDisplay')?.textContent?.trim()||'Покупатель';
-      const welcome=document.getElementById('crmWelcome');if(welcome)welcome.textContent='Здравствуйте, '+name+'!';
-      const sideUser=document.getElementById('crmSideUser');if(sideUser)sideUser.textContent=name;
-      const discount=(document.getElementById('clientDiscountDisplay')?.textContent||'').trim();const ds=document.getElementById('crmDiscountStat');if(ds)ds.textContent=discount||'—';
-      const rows=[...(document.querySelectorAll('#buyerOrdersTableBody tr'))].filter(r=>r.querySelectorAll('td').length>0);
-      const os=document.getElementById('crmOrdersStat');if(os)os.textContent=String(rows.length);
-      const reserves=rows.filter(r=>/резерв/i.test(r.innerText)).length;const rs=document.getElementById('crmReserveStat');if(rs)rs.textContent=String(reserves);
-      const count=document.getElementById('cartItemsCount')?.textContent||'0';const cs=document.getElementById('crmCartStat');if(cs)cs.textContent=count;
+       function updateStats(){
+      const isAdmin = adminRoot && !adminRoot.classList.contains('hidden');
+      const clientName = document.getElementById('clientNameDisplay')?.textContent?.trim() || 'Покупатель';
+      const supplierName = (typeof settings !== 'undefined' && settings.companyName) ? settings.companyName : 'Поставщик';
+
+      const welcome = document.getElementById('crmWelcome');
+      if (welcome) welcome.textContent = 'Здравствуйте, ' + clientName + '!';
+
+      const sideUser = document.getElementById('crmSideUser');
+      const sideAvatar = document.querySelector('.crm-user .crm-avatar');
+      const activeName = isAdmin ? supplierName : (currentClient ? clientName : 'Гость');
+      
+      if (sideUser) sideUser.textContent = activeName;
+      if (sideAvatar) sideAvatar.textContent = activeName.charAt(0).toUpperCase();
+
+      const discount = (document.getElementById('clientDiscountDisplay')?.textContent || '').trim();
+      const ds = document.getElementById('crmDiscountStat');
+      if (ds) ds.textContent = discount || '—';
+
+      const rows = [...(document.querySelectorAll('#buyerOrdersTableBody tr'))].filter(r => r.querySelectorAll('td').length > 0);
+      const os = document.getElementById('crmOrdersStat');
+      if (os) os.textContent = String(rows.length);
+
+      const reserves = rows.filter(r => /резерв/i.test(r.innerText)).length;
+      const rs = document.getElementById('crmReserveStat');
+      if (rs) rs.textContent = String(reserves);
+
+      const count = document.getElementById('cartItemsCount')?.textContent || '0';
+      const cs = document.getElementById('crmCartStat');
+      if (cs) cs.textContent = count;
     }
 
     function setMode(mode){
-      const isBuyer=mode!=='admin';
-      sidebar.querySelectorAll('[data-buyer-only]').forEach(x=>x.style.display=isBuyer?'flex':'none');
-      sidebar.querySelectorAll('[data-admin-only]').forEach(x=>x.style.display=isBuyer?'none':'flex');
-      document.getElementById('crmCrumb').textContent=isBuyer?'Кабинет покупателя':'Кабинет поставщика';
-      document.getElementById('crmSideRole').textContent=isBuyer?'Покупатель':'Администратор';
-      modeBuyer.classList.toggle('btn',isBuyer);modeBuyer.classList.toggle('btn-outline',!isBuyer);
-      modeAdmin.classList.toggle('btn',!isBuyer);modeAdmin.classList.toggle('btn-outline',isBuyer);
+      const isBuyer = mode !== 'admin';
+      sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
+      sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
+      document.getElementById('crmCrumb').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
+      document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
+      modeBuyer.classList.toggle('btn', isBuyer);
+      modeBuyer.classList.toggle('btn-outline', !isBuyer);
+      modeAdmin.classList.toggle('btn', !isBuyer);
+      modeAdmin.classList.toggle('btn-outline', isBuyer);
       updateStats();
-      navigate(isBuyer?'buyer-home':'admin-home');
+      navigate(isBuyer ? 'buyer-home' : 'admin-home');
     }
+
 
     const originalSwitch=window.switchMode;
     if(typeof originalSwitch==='function'){
