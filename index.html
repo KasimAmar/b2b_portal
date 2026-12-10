@@ -205,7 +205,7 @@ body.crm-redesigned .hidden{display:none!important}
 
 <style id="crm-multipage-styles">
 .crm-pages{display:block;width:100%}
-.crm-page{display:none;animation:crmPageIn .18s ease}
+.crm-page{display:none}
 .crm-page.is-current{display:block}
 .crm-page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 2px 20px}
 .crm-page-heading h1{font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.7px;color:#14203c;margin:0}
@@ -220,9 +220,10 @@ body.crm-redesigned .hidden{display:none!important}
 .crm-nav button.active:before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 4px 4px 0;background:#fff}
 .crm-page .card{margin-bottom:16px}
 #crmBuyerDashboard{margin-bottom:16px}
-@keyframes crmPageIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+#buyerView select, #adminView select { min-width: 140px; max-width: 100%; text-overflow: ellipsis; }
 @media(max-width:720px){.crm-page-heading h1{font-size:22px}.crm-admin-overview{grid-template-columns:1fr}.crm-page-heading{margin-bottom:14px}}
 </style>
+
 
 
 <style id="crm-catalog-cart-fix">
