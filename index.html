@@ -2232,6 +2232,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
     }
 </script>
 <script>
+<script>
 (function(){
   function initModernCRM(){
     if(document.body.classList.contains('crm-redesigned')) return;
@@ -2240,7 +2241,10 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
     const buyer=document.getElementById('buyerView');
     const admin=document.getElementById('adminView');
     if(!container||!buyer||!admin)return;
-    const sidebar=document.createElement('aside');sidebar.className='crm-sidebar';sidebar.innerHTML=`
+
+    const sidebar=document.createElement('aside');
+    sidebar.className='crm-sidebar';
+    sidebar.innerHTML=`
       <div class="crm-brand"><div class="crm-brand-mark">C</div><div><strong>CRM</strong><small>B2B MANAGEMENT</small></div></div>
       <div class="crm-nav-label">Рабочее пространство</div>
       <nav class="crm-nav" aria-label="Основная навигация">
@@ -2257,12 +2261,17 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       <div class="crm-sidebar-spacer"></div>
       <div class="crm-user"><div class="crm-avatar">U</div><div><strong id="crmSideUser">Пользователь</strong><small id="crmSideRole">Кабинет покупателя</small></div></div>`;
     document.body.insertBefore(sidebar,container);
-    const top=document.createElement('div');top.className='crm-topbar';top.innerHTML=`<div class="crm-breadcrumb"><span>⌂</span><strong id="crmCrumb">Кабинет покупателя</strong></div><div class="crm-top-actions"><button class="btn btn-outline" id="crmSwitchBuyer">Кабинет покупателя</button><button class="btn" id="crmSwitchAdmin">Кабинет поставщика</button></div>`;
+
+    const top=document.createElement('div');
+    top.className='crm-topbar';
+    top.innerHTML=`<div class="crm-breadcrumb"><span>⌂</span><strong id="crmCrumb">Кабинет покупателя</strong></div><div class="crm-top-actions"><button class="btn btn-outline" id="crmSwitchBuyer">Кабинет покупателя</button><button class="btn" id="crmSwitchAdmin">Кабинет поставщика</button></div>`;
     container.insertBefore(top,container.firstChild);
-    // Buyer dashboard is inserted into the existing authenticated catalog, preserving all original controls and handlers.
+
     const catalog=document.getElementById('catalogBox');
     if(catalog){
-      const dash=document.createElement('section');dash.id='crmBuyerDashboard';dash.innerHTML=`
+      const dash=document.createElement('section');
+      dash.id='crmBuyerDashboard';
+      dash.innerHTML=`
         <div class="crm-dashboard-banner"><div class="crm-banner-avatar">♙</div><div><h1 id="crmWelcome">Добро пожаловать!</h1><p>Ваш личный кабинет покупателя</p></div><div class="crm-banner-chip">Персональные условия сотрудничества</div></div>
         <div class="crm-stats">
           <div class="crm-stat"><div class="crm-stat-icon">▣</div><div><strong id="crmOrdersStat">0</strong><span>Ваши заказы</span></div></div>
@@ -2277,15 +2286,29 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         </div></div>`;
       catalog.insertBefore(dash,catalog.firstChild);
     }
-    // Improve admin section hierarchy without changing the existing forms, tables or business logic.
+
     const adminCards=[...admin.children].filter(x=>x.classList.contains('card'));
     const sectionNames=['Настройки компании и брендирование','Загрузка и редактирование прайс-листа','Оптовые клиенты и уровни скидок','Журнал заказов и резервов'];
     adminCards.slice(0,4).forEach((card,i)=>{
       card.id=['crmAdminCompany','crmAdminPrice','crmAdminClients','crmAdminJournal'][i];
       const title=card.querySelector('summary h3')||card.querySelector('h3');
-      if(title){title.textContent=sectionNames[i];title.classList.add('crm-admin-section-title');const n=document.createElement('span');n.className='crm-admin-number '+(i===1||i===3?'green':i===2?'purple':'');n.textContent=String(i+1);title.prepend(n);}
+      if(title){
+        title.textContent=sectionNames[i];
+        title.classList.add('crm-admin-section-title');
+        const n=document.createElement('span');
+        n.className='crm-admin-number '+(i===1||i===3?'green':i===2?'purple':'');
+        n.textContent=String(i+1);
+        title.prepend(n);
+      }
     });
-    const modeBuyer=document.getElementById('crmSwitchBuyer'),modeAdmin=document.getElementById('crmSwitchAdmin');
+
+    const buyerRoot=document.getElementById('buyerView');
+    const catalogRoot=document.getElementById('catalogBox');
+    const adminRoot=document.getElementById('adminView');
+    const login=document.getElementById('loginBox');
+    const dashboard=document.getElementById('crmBuyerDashboard');
+    const modeBuyer=document.getElementById('crmSwitchBuyer');
+    const modeAdmin=document.getElementById('crmSwitchAdmin');
     function updateStats(){
       const name=document.getElementById('clientNameDisplay')?.textContent?.trim()||'Покупатель';
       const welcome=document.getElementById('crmWelcome');if(welcome)welcome.textContent='Здравствуйте, '+name+'!';
@@ -2296,6 +2319,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       const reserves=rows.filter(r=>/резерв/i.test(r.innerText)).length;const rs=document.getElementById('crmReserveStat');if(rs)rs.textContent=String(reserves);
       const count=document.getElementById('cartItemsCount')?.textContent||'0';const cs=document.getElementById('crmCartStat');if(cs)cs.textContent=count;
     }
+
     function setMode(mode){
       const isBuyer=mode!=='admin';
       sidebar.querySelectorAll('[data-buyer-only]').forEach(x=>x.style.display=isBuyer?'flex':'none');
@@ -2307,19 +2331,30 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       updateStats();
       navigate(isBuyer?'buyer-home':'admin-home');
     }
+
     const originalSwitch=window.switchMode;
-    if(typeof originalSwitch==='function')window.switchMode=async function(mode){await originalSwitch(mode);const active=mode==='admin'?!adminRoot.classList.contains('hidden'):!buyerRoot.classList.contains('hidden');if(active)setMode(mode);};
+    if(typeof originalSwitch==='function'){
+      window.switchMode=async function(mode){
+        await originalSwitch(mode);
+        const active=mode==='admin'?!adminRoot.classList.contains('hidden'):!buyerRoot.classList.contains('hidden');
+        if(active)setMode(mode);
+      };
+    }
+
     const originalLogin=window.loginBuyer;
-    if(typeof originalLogin==='function')window.loginBuyer=async function(){await originalLogin();if(login.classList.contains('hidden')){dashboard.style.display='block';updateStats();}};
-    // The redesigned header has its own mode buttons; connect them to the original
-    // authenticated mode switch so the supplier password check remains in force.
+    if(typeof originalLogin==='function'){
+      window.loginBuyer=async function(){
+        await originalLogin();
+        if(login&&login.classList.contains('hidden')){
+          if(dashboard)dashboard.style.display='block';
+          updateStats();
+        }
+      };
+    }
+
     if(modeBuyer)modeBuyer.addEventListener('click',()=>window.switchMode('buyer'));
     if(modeAdmin)modeAdmin.addEventListener('click',()=>window.switchMode('admin'));
-    // Build independent page views. Existing DOM nodes are moved, not recreated,
-    // so inline handlers, form state and localStorage logic remain intact.
-    const buyerRoot=document.getElementById('buyerView');
-    const catalogRoot=document.getElementById('catalogBox');
-    const adminRoot=document.getElementById('adminView');
+
     const pageHost=(root)=>{let h=root.querySelector(':scope > .crm-pages');if(!h){h=document.createElement('div');h.className='crm-pages';root.appendChild(h);}return h;};
     const buyerPages=pageHost(catalogRoot), adminPages=pageHost(adminRoot);
     function makePage(host,id,title,subtitle){
@@ -2328,33 +2363,29 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       head.innerHTML='<div><h1>'+title+'</h1><p>'+subtitle+'</p></div>';
       p.appendChild(head);host.appendChild(p);return p;
     }
+
     const bHome=makePage(buyerPages,'buyer-home','Главная','Ваши покупки и персональные условия');
     const bCatalog=makePage(buyerPages,'buyer-catalog','Каталог товаров','Выберите товары и добавьте их в заказ');
-    const bCart=makePage(buyerPages,'buyer-cart','Корзина','Проверьте состав заказа перед оформлением');
     const bOrders=makePage(buyerPages,'buyer-orders','Мои заказы','История покупок и активные резервы');
     const aHome=makePage(adminPages,'admin-home','Обзор','Краткая информация о работе поставщика');
     const aClients=makePage(adminPages,'admin-clients','Клиенты','Управление организациями, скидками и условиями');
     const aPrice=makePage(adminPages,'admin-price','Прайс-лист','Загрузка, редактирование товаров и остатков');
     const aJournal=makePage(adminPages,'admin-journal','Заказы и резервы','Контроль заказов, оплат и сроков резервирования');
     const aCompany=makePage(adminPages,'admin-company','Компания и настройки','Реквизиты, брендирование и параметры системы');
-    const dash=document.getElementById('crmBuyerDashboard');
+
     const buyerToolbar=catalogRoot.querySelector(':scope > .card');
-    if(dash)bHome.appendChild(dash);
+    if(dashboard)bHome.appendChild(dashboard);
     if(buyerToolbar)bHome.appendChild(buyerToolbar);
+
     const layout=catalogRoot.querySelector('.buyer-layout');
-    if(layout){
-      // Keep catalog and live cart together: every quantity change is visible immediately.
-      bCatalog.appendChild(layout);
-      layout.style.display='grid';
-      layout.style.gridTemplateColumns='minmax(0, 1fr) minmax(320px, 360px)';
-      layout.style.alignItems='start';
-      layout.style.gap='16px';
-    }
-    // Cart is no longer a separate destination; old links to it lead to the combined catalog.
+    if(layout)bCatalog.appendChild(layout);
+
     const cartNav=sidebar.querySelector('[data-page="buyer-cart"]');
     if(cartNav)cartNav.remove();
+
     const buyerOrders=catalogRoot.querySelector(':scope > .card');
     if(buyerOrders && buyerOrders!==buyerToolbar)bOrders.appendChild(buyerOrders);
+
     const adminCardMap=[
       ['crmAdminCompany',aCompany],['crmAdminPrice',aPrice],
       ['crmAdminClients',aClients],['crmAdminJournal',aJournal]
@@ -2362,7 +2393,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
     adminCardMap.forEach(([id,page])=>{const el=document.getElementById(id);if(el)page.appendChild(el);});
     const resetBlock=[...adminRoot.children].find(el=>!el.classList.contains('crm-pages')&&!el.classList.contains('card'));
     if(resetBlock)aCompany.appendChild(resetBlock);
-    // Admin overview shortcuts and live summary.
+
     aHome.insertAdjacentHTML('beforeend',`
       <div class="crm-admin-overview">
         <button type="button" data-page="admin-clients"><span>♙</span><strong>Клиенты</strong><small>Управление базой покупателей</small></button>
@@ -2370,6 +2401,7 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
         <button type="button" data-page="admin-journal"><span>▧</span><strong>Заказы и резервы</strong><small>Статусы, оплаты и бронирования</small></button>
         <button type="button" data-page="admin-company"><span>⚙</span><strong>Настройки компании</strong><small>Реквизиты и оформление</small></button>
       </div>`);
+
     function navigate(page){
       if(page==='buyer-cart')page='buyer-catalog';
       const isAdmin=page.startsWith('admin-');
@@ -2385,26 +2417,31 @@ const BYN_ICON = `<svg class="byn-sign" viewBox="0 0 420 510" fill="none" stroke
       if(page==='admin-clients'&&typeof renderClientsTable==='function')renderClientsTable();
       if(page==='admin-journal'&&typeof renderOrdersTable==='function')renderOrdersTable();
     }
+
     sidebar.addEventListener('click',async e=>{
       const b=e.target.closest('button');if(!b)return;
       const page=b.dataset.page;if(!page)return;
-      if(page.startsWith('admin-')){await window.switchMode('admin');if(!document.getElementById('adminView').classList.contains('hidden'))navigate(page);}
+      if(page.startsWith('admin-')){await window.switchMode('admin');if(!adminRoot.classList.contains('hidden'))navigate(page);}
       else{await window.switchMode('buyer');navigate(page);}
     });
+
     document.addEventListener('click',e=>{
       const b=e.target.closest('[data-page]');if(!b||b.closest('.crm-nav'))return;
       const page=b.dataset.page;if(!page)return;
       if(page.startsWith('admin-')){window.switchMode('admin').then(()=>{if(!adminRoot.classList.contains('hidden'))navigate(page);});}
       else{window.switchMode('buyer').then(()=>{navigate(page);if(b.hasAttribute('data-scroll-cart'))setTimeout(()=>document.querySelector('#buyerView .cart-panel')?.scrollIntoView({behavior:'smooth',block:'center'}),80);});}
     });
+
     const obs=new MutationObserver(updateStats);['buyerOrdersTableBody','cartItemsCount','clientNameDisplay','clientDiscountDisplay'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el,{childList:true,subtree:true,characterData:true});});
     setMode('buyer');
-    // reflect current login state
-    const login=document.getElementById('loginBox');const dashboard=document.getElementById('crmBuyerDashboard');if(dashboard&&login&&!login.classList.contains('hidden'))dashboard.style.display='none';
-    const loginBtn=document.querySelector('#loginBox button');if(loginBtn)loginBtn.addEventListener('click',()=>setTimeout(()=>{if(login.classList.contains('hidden')){dashboard.style.display='block';updateStats();}},150));
+
+    if(dashboard&&login&&!login.classList.contains('hidden'))dashboard.style.display='none';
+    const loginBtn=document.querySelector('#loginBox button');if(loginBtn)loginBtn.addEventListener('click',()=>setTimeout(()=>{if(login.classList.contains('hidden')){if(dashboard)dashboard.style.display='block';updateStats();}},150));
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initModernCRM);else initModernCRM();
 })();
 </script>
 </body>
 </html>
+
+  
