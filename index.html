@@ -382,7 +382,7 @@
             </div>
         </div>
 
-        <div class="card">
+                <div class="card">
             <div style="margin-bottom: 16px;">
                 <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
                 <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
@@ -399,24 +399,11 @@
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                     <h4 style="margin: 0;">Ручное управление товарами</h4>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="toggleProductForm()">+ Добавить товар</button>
-                        <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
-                    </div>
+                    <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
                 </div>
-                <div id="productFormWrap" class="hidden" style="background: #f8fafd; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px;">
-                    <div class="grid-3" style="margin-bottom: 12px;">
-                        <div><label>Артикул *</label><input type="text" id="singleSku" placeholder="Например: БЛ-1050"></div>
-                        <div><label>Наименование товара *</label><input type="text" id="singleName" placeholder="Название позиции"></div>
-                        <div><label>Базовая цена EUR (с НДС) *</label><input type="number" step="0.01" id="singlePrice" placeholder="0.00"></div>
-                        <div><label>Остаток (шт.)</label><input type="number" id="singleStock" placeholder="100" value="100"></div>
-                        <div><label>Ед. изм.</label><input type="text" id="singleUnit" placeholder="шт." value="шт."></div>
-                        <div><label>Категория</label><input type="text" id="singleCat" placeholder="Общий каталог"></div>
-                    </div>
-                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                        <button type="button" class="btn btn-outline" onclick="closeProductForm()">Отмена</button>
-                        <button type="button" class="btn btn-success" onclick="addSingleProduct()">Сохранить товар</button>
-                    </div>
+                <div class="grid-3" style="margin-bottom: 12px;">
+                    <input type="text" id="singleSku" placeholder="Артикул *"><input type="text" id="singleName" placeholder="Наименование товара *"><input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
+                    <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100"><input type="text" id="singleCat" placeholder="Категория (необязательно)"><button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
                 </div>
                 <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
                 <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
@@ -424,34 +411,23 @@
                 </div>
             </div>
         </div>
+
         <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
-                <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
-                <button type="button" class="btn" id="toggleClientFormBtn" onclick="toggleClientForm()">+ Добавить клиента</button>
+            <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
+            <input type="hidden" id="editClientId" value="">
+            <div class="grid-3" style="margin: 16px 0 10px;">
+                <div><label>Название организации *</label><input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»"></div>
+                <div><label>УНП компании</label><input type="text" id="newClientUnp" placeholder="190000000"></div>
+                <div><label>Р/с</label><input type="text" id="newClientBank" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
+                <div><label>Юридический адрес</label><input type="text" id="newClientLegalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                <div><label>Почтовый адрес</label><input type="text" id="newClientPostalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                <div><label>Телефон</label><input type="text" id="newClientPhone" placeholder="+375 29 1234567"></div>
             </div>
-            <div id="clientFormWrap" class="hidden" style="background: #f8fafd; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px;">
-                <input type="hidden" id="editClientId" value="">
-                <div class="grid-2">
-                    <div>
-                        <div class="form-group"><label>Название организации *</label><input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»"></div>
-                        <div class="form-group"><label>УНП компании</label><input type="text" id="newClientUnp" placeholder="190000000"></div>
-                        <div class="form-group"><label>Р/с</label><input type="text" id="newClientBank" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
-                        <div class="form-group"><label>Юридический адрес</label><input type="text" id="newClientLegalAddr" placeholder="220056, г. Минск, ул. ..."></div>
-                        <div class="form-group" style="margin-bottom: 0;"><label>Почтовый адрес</label><input type="text" id="newClientPostalAddr" placeholder="220056, г. Минск, ул. ..."></div>
-                    </div>
-                    <div style="display: flex; flex-direction: column; justify-content: space-between;">
-                        <div>
-                            <div class="form-group"><label>Телефон</label><input type="text" id="newClientPhone" placeholder="+375 29 1234567"></div>
-                            <div class="form-group"><label>Код доступа *</label><input type="text" id="newClientCode" placeholder="1001"></div>
-                            <div class="form-group"><label>Персональная скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
-                            <div class="form-group"><label>Отсрочка платежа (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
-                        </div>
-                        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
-                            <button type="button" class="btn btn-outline" onclick="closeClientForm()">Отмена</button>
-                            <button type="button" class="btn btn-success" id="saveClientBtn" onclick="addClient()">Сохранить</button>
-                        </div>
-                    </div>
-                </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+                <div><label>Код доступа *</label><input type="text" id="newClientCode" placeholder="1001"></div>
+                <div><label>Персональная скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
+                <div><label>Отсрочка платежа (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
+                <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
             <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
@@ -472,6 +448,9 @@
                 <tbody id="clientsTableBody"></tbody>
             </table>
         </div>
+
+       
+         
 
         <div class="card">
             <h3 style="display: inline; margin: 0;">4. Журнал заказов и резервов</h3>
@@ -1445,44 +1424,9 @@
         }).join('');
     }
 
-            function toggleClientForm() {
-        const wrap = document.getElementById('clientFormWrap');
-        if (!wrap) return;
-        if (wrap.classList.contains('hidden')) {
-            closeClientForm();
-            wrap.classList.remove('hidden');
-            document.getElementById('newClientName')?.focus();
-        } else {
-            closeClientForm();
-        }
-    }
-
-    function closeClientForm() {
-        const wrap = document.getElementById('clientFormWrap');
-        if (wrap) wrap.classList.add('hidden');
-        document.getElementById('editClientId').value = '';
-        ['newClientName', 'newClientUnp', 'newClientBank', 'newClientLegalAddr', 'newClientPostalAddr', 'newClientPhone'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        document.getElementById('newClientDiscount').value = '0';
-        document.getElementById('newClientDelay').value = '0';
-        const codeInput = document.getElementById('newClientCode');
-        if (codeInput) {
-            codeInput.value = '';
-            codeInput.placeholder = '1001';
-            codeInput.disabled = false;
-            codeInput.style.backgroundColor = '';
-        }
-        const saveBtn = document.getElementById('saveClientBtn');
-        if (saveBtn) saveBtn.textContent = 'Сохранить';
-    }
-
-    function editClient(idx) {
+           
+       function editClient(idx) {
         const c = clients[idx];
-        const wrap = document.getElementById('clientFormWrap');
-        if (wrap) wrap.classList.remove('hidden');
-
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name || '';
         document.getElementById('newClientUnp').value = c.unp || '';
@@ -1496,7 +1440,6 @@
         document.getElementById('newClientDiscount').value = c.discount;
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
-        wrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function addClient() {
@@ -1529,7 +1472,13 @@
         }
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
-        closeClientForm();
+        document.getElementById('editClientId').value = '';
+        ['newClientName', 'newClientUnp', 'newClientBank', 'newClientLegalAddr', 'newClientPostalAddr', 'newClientPhone'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        codeInput.value = ''; codeInput.placeholder = '1001'; codeInput.disabled = false; codeInput.style.backgroundColor = '';
+        document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
 
 
@@ -1623,69 +1572,30 @@
         showNotice('Прайс-лист полностью очищен!', 'Готово', '✅');
     }
 
-        function toggleProductForm() {
-        const wrap = document.getElementById('productFormWrap');
-        if (!wrap) return;
-        if (wrap.classList.contains('hidden')) {
-            closeProductForm();
-            wrap.classList.remove('hidden');
-            document.getElementById('singleSku')?.focus();
-        } else {
-            closeProductForm();
-        }
-    }
-
-    function closeProductForm() {
-        const wrap = document.getElementById('productFormWrap');
-        if (wrap) wrap.classList.add('hidden');
-        ['singleSku', 'singleName', 'singlePrice', 'singleCat'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        const st = document.getElementById('singleStock');
-        if (st) st.value = '100';
-        const un = document.getElementById('singleUnit');
-        if (un) un.value = 'шт.';
-    }
-
-    function addSingleProduct() {
-        const sku = document.getElementById('singleSku').value.trim();
-        const name = document.getElementById('singleName').value.trim();
-        const price = parseFloat(document.getElementById('singlePrice').value);
-        const stock = parseInt(document.getElementById('singleStock').value) || 0;
-        const unit = (document.getElementById('singleUnit')?.value || 'шт.').trim() || 'шт.';
+           function addSingleProduct() {
+        const sku = document.getElementById('singleSku').value.trim(), name = document.getElementById('singleName').value.trim();
+        const price = parseFloat(document.getElementById('singlePrice').value), stock = parseInt(document.getElementById('singleStock').value) || 0;
         const category = document.getElementById('singleCat').value.trim() || 'Общий каталог';
         if (!sku || !name || isNaN(price)) { showNotice('Заполните Артикул, Наименование и Цену в EUR!', 'Заполните поля', '⚠️'); return; }
-
         const existingIdx = products.findIndex(p => p.sku.toLowerCase() === sku.toLowerCase());
-        const existingWeight = existingIdx >= 0 ? (products[existingIdx].weight || 0) : 0;
-        const item = { sku, name, price, stock, unit, category, weight: existingWeight };
-
-        if (existingIdx >= 0) products[existingIdx] = item;
-        else products.unshift(item);
-
+        const item = { sku, name, price, stock, category, weight: 0 };
+        if (existingIdx >= 0) products[existingIdx] = item; else products.unshift(item);
         localStorage.setItem('b2b_products', JSON.stringify(products));
-        populateCategories();
-        renderAdminProducts();
-        if (currentClient) renderCatalog(true);
-        closeProductForm();
+        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
+        document.getElementById('singleSku').value = ''; document.getElementById('singleName').value = ''; document.getElementById('singlePrice').value = '';
         showNotice(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен!`, 'Каталог обновлен', '✅');
     }
 
     function editSingleProduct(sku) {
         const p = products.find(item => item.sku === sku);
         if (!p) return;
-        const wrap = document.getElementById('productFormWrap');
-        if (wrap) wrap.classList.remove('hidden');
-
-        document.getElementById('singleSku').value = p.sku;
-        document.getElementById('singleName').value = p.name;
-        document.getElementById('singlePrice').value = p.price;
-        document.getElementById('singleStock').value = p.stock;
-        if (document.getElementById('singleUnit')) document.getElementById('singleUnit').value = p.unit || 'шт.';
+        document.getElementById('singleSku').value = p.sku; document.getElementById('singleName').value = p.name;
+        document.getElementById('singlePrice').value = p.price; document.getElementById('singleStock').value = p.stock;
         document.getElementById('singleCat').value = p.category || '';
-        wrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('singleSku').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+ 
+  
 
     async function deleteSingleProduct(sku) {
         const ok = await showConfirm(`Удалить товар ${sku} из прайс-листа?`, 'Удаление товара', '🗑️', 'Удалить', true);
