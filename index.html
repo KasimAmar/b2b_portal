@@ -384,10 +384,9 @@
             </div>
         </div>
                
-        <div class="card">
+                <div class="card">
             <div style="margin-bottom: 16px;">
                 <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
-
                 <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 14px;">
@@ -400,7 +399,7 @@
                     <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="applyImportedPrice()">Применить загруженный прайс</button>
                 </div>
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                     <h4 style="margin: 0;">Ручное управление товарами</h4>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="toggleProductForm()">+ Добавить товар</button>
@@ -421,16 +420,16 @@
                         <button type="button" class="btn btn-success" onclick="addSingleProduct()">Сохранить товар</button>
                     </div>
                 </div>
-
                 <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
                 <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
                     <table><thead><tr><th>Артикул</th><th>Наименование</th><th>Цена (EUR)</th><th>Остаток</th><th>Действие</th></tr></thead><tbody id="adminProductsTableBody"></tbody></table>
                 </div>
             </div>
         </div>
+
         <div class="card">
-                       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
-                <h3 style="display: inline; margin: 0;">Оптовые клиенты и уровни скидок</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
                 <button type="button" class="btn" id="toggleClientFormBtn" onclick="toggleClientForm()">+ Добавить клиента</button>
             </div>
             <div id="clientFormWrap" class="hidden" style="background: #f8fafd; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px;">
@@ -457,9 +456,7 @@
                     </div>
                 </div>
             </div>
-
-
-                                   <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
                 <select id="clientConditionFilter" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
                     <option value="all">Все клиенты</option>
@@ -473,12 +470,12 @@
                     <option value="delay_desc">Отсрочка: больше ↓</option>
                 </select>
             </div>
-
             <table>
                 <thead><tr><th>Клиент</th><th>Код доступа</th><th>Персональная скидка</th><th>Отсрочка по договору</th><th>Действие</th></tr></thead>
                 <tbody id="clientsTableBody"></tbody>
             </table>
         </div>
+
 
         <div class="card">
             <h3 style="display: inline; margin: 0;">4. Журнал заказов и резервов</h3>
