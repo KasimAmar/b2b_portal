@@ -247,7 +247,7 @@
             </div>
 
             <div class="card" style="margin-top: 20px;">
-                <h3>Мои заказы и активные резервы</h3>
+                <h3>Мои заказы</h3>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -1102,6 +1102,7 @@
         updateCart();
         renderOrdersTable();
         renderBuyerOrders();
+        renderBuyerReserves();
     }
 
     function closeOrderModal() { document.getElementById('orderModal').style.display = 'none'; }
@@ -1523,6 +1524,36 @@
                 <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button></td></tr>`;
         }).join('');
     }
+        function renderBuyerReserves() {
+        const tbody = document.getElementById('buyerReservesTableBody');
+        if (!tbody || !currentClient) return;
+        const now = Date.now();
+        const activeReserves = orders.filter(
+            o => o.clientName === currentClient.name && o.status === 'reserved' && o.expiresAt > now
+        );
+
+        if (activeReserves.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">У вас сейчас нет активных резервов</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = activeReserves.map(o => {
+            const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
+            const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
+            const expDate = new Date(o.expiresAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const statusHtml = `<span class="badge badge-yellow">Резерв до ${expDate} (~${hoursLeft} ч.)</span>`;
+
+            return `<tr>
+                <td><strong>№ ${o.invoiceNum}</strong></td>
+                <td style="font-size: 13px;">${o.date}</td>
+                <td style="font-size: 13px; max-width: 320px;">${itemsSummary}</td>
+                <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
+                <td>${statusHtml}</td>
+                <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button></td>
+            </tr>`;
+        }).join('');
+    }
+
 
     async function cancelOrder(orderId) {
         const order = orders.find(o => o.id === orderId);
@@ -1553,6 +1584,7 @@
             '<nav class="crm-nav"><button type="button" data-page="buyer-home" data-buyer-only class="active"><span class="nav-ico">⌂</span>Главная</button>' +
             '<button type="button" data-page="buyer-catalog" data-buyer-only><span class="nav-ico">▦</span>Каталог</button>' +
             '<button type="button" data-page="buyer-orders" data-buyer-only><span class="nav-ico">▤</span>Мои заказы</button>' +
+            '<button type="button" data-page="buyer-reserves" data-buyer-only><span class="nav-ico">◷</span>Активные резервы</button>' +
             '<button type="button" data-page="admin-home" data-admin-only><span class="nav-ico">▣</span>Обзор</button>' +
             '<button type="button" data-page="admin-clients" data-admin-only><span class="nav-ico">♙</span>Клиенты</button>' +
             '<button type="button" data-page="admin-price" data-admin-only><span class="nav-ico">▤</span>Прайс-лист</button>' +
@@ -1615,6 +1647,14 @@
         const bHome = makePage(buyerPages, 'buyer-home', 'Главная', 'Ваши покупки и персональные условия');
         const bCatalog = makePage(buyerPages, 'buyer-catalog', 'Каталог товаров', 'Выберите товары и добавьте их в заказ');
         const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История покупок и активные резервы');
+        const bReserves = makePage(buyerPages, 'buyer-reserves', 'Активные резервы', 'Товары, забронированные по вашим счетам');
+        bReserves.insertAdjacentHTML('beforeend',
+            '<div class="card"><h3>Действующие резервы по счетам</h3>' +
+            '<div style="overflow-x: auto;"><table><thead><tr>' +
+            '<th>№ Счета</th><th>Дата</th><th>Состав заказа</th><th>Сумма с НДС</th><th>Статус / Срок резерва</th><th>Документ</th>' +
+            '</tr></thead><tbody id="buyerReservesTableBody"></tbody></table></div></div>'
+        );
+
         const aHome = makePage(adminPages, 'admin-home', 'Обзор', 'Краткая информация о работе поставщика');
         const aClients = makePage(adminPages, 'admin-clients', 'Клиенты', 'Управление организациями, скидками и условиями');
         const aPrice = makePage(adminPages, 'admin-price', 'Прайс-лист', 'Загрузка, редактирование товаров и остатков');
@@ -1679,9 +1719,16 @@
             host.querySelectorAll('.crm-page').forEach(p => p.classList.toggle('is-current', p.dataset.page === page));
             sidebar.querySelectorAll('.crm-nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
             const labels = {
-                'buyer-home': 'Главная', 'buyer-catalog': 'Каталог и корзина', 'buyer-orders': 'Мои заказы',
+                'buyer-home': 'Главная', 'buyer-catalog': 'Каталог и корзина', 'buyer-orders': 'Мои заказы', 'buyer-reserves': 'Активные резервы',
                 'admin-home': 'Обзор', 'admin-clients': 'Клиенты', 'admin-price': 'Прайс-лист', 'admin-journal': 'Заказы и резервы', 'admin-company': 'Компания и настройки'
             };
+            const crumb = document.getElementById('crmCrumb');
+            if (crumb) crumb.textContent = labels[page] || 'CRM';
+            if (page === 'buyer-home') updateStats();
+            if (page === 'buyer-catalog') { populateCategories(); renderCatalog(false); }
+            if (page === 'buyer-orders') renderBuyerOrders();
+            if (page === 'buyer-reserves') renderBuyerReserves();
+
             const crumb = document.getElementById('crmCrumb');
             if (crumb) crumb.textContent = labels[page] || 'CRM';
             if (page === 'buyer-home') updateStats();
