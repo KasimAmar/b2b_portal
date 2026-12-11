@@ -415,22 +415,35 @@
             </div>
         </div>
         <div class="card">
-            <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
-            <input type="hidden" id="editClientId" value="">
-            <div class="grid-3" style="margin: 16px 0 10px;">
-                <div><label>Название организации *</label><input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»"></div>
-                <div><label>УНП компании</label><input type="text" id="newClientUnp" placeholder="190000000"></div>
-                <div><label>Р/с</label><input type="text" id="newClientBank" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
-                <div><label>Юридический адрес</label><input type="text" id="newClientLegalAddr" placeholder="220056, г. Минск, ул. ..."></div>
-                <div><label>Почтовый адрес</label><input type="text" id="newClientPostalAddr" placeholder="220056, г. Минск, ул. ..."></div>
-                <div><label>Телефон</label><input type="text" id="newClientPhone" placeholder="+375 29 1234567"></div>
+                       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                <h3 style="display: inline; margin: 0;">Оптовые клиенты и уровни скидок</h3>
+                <button type="button" class="btn" id="toggleClientFormBtn" onclick="toggleClientForm()">+ Добавить клиента</button>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
-                <div><label>Код доступа *</label><input type="text" id="newClientCode" placeholder="1001"></div>
-                <div><label>Персональная скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
-                <div><label>Отсрочка платежа (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
-                <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
+            <div id="clientFormWrap" class="hidden" style="background: #f8fafd; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px;">
+                <input type="hidden" id="editClientId" value="">
+                <div class="grid-2">
+                    <div>
+                        <div class="form-group"><label>Название организации *</label><input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»"></div>
+                        <div class="form-group"><label>УНП компании</label><input type="text" id="newClientUnp" placeholder="190000000"></div>
+                        <div class="form-group"><label>Р/с</label><input type="text" id="newClientBank" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
+                        <div class="form-group"><label>Юридический адрес</label><input type="text" id="newClientLegalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                        <div class="form-group" style="margin-bottom: 0;"><label>Почтовый адрес</label><input type="text" id="newClientPostalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div class="form-group"><label>Телефон</label><input type="text" id="newClientPhone" placeholder="+375 29 1234567"></div>
+                            <div class="form-group"><label>Код доступа *</label><input type="text" id="newClientCode" placeholder="1001"></div>
+                            <div class="form-group"><label>Персональная скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
+                            <div class="form-group"><label>Отсрочка платежа (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                            <button type="button" class="btn btn-outline" onclick="closeClientForm()">Отмена</button>
+                            <button type="button" class="btn btn-success" id="saveClientBtn" onclick="addClient()">Сохранить</button>
+                        </div>
+                    </div>
+                </div>
             </div>
+
 
                                    <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
