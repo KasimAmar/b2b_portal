@@ -172,6 +172,12 @@
         .crm-side-switch button { border: 1px solid #ffffff26; background: #ffffff0d; color: #c5d0e5; border-radius: 9px; padding: 8px 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s; text-align: center; line-height: 1.2; }
         .crm-side-switch button:hover { background: #ffffff1c; color: #fff; }
         .crm-side-switch button.is-active { background: #1769e8; border-color: #3485ff; color: #fff; box-shadow: 0 4px 12px #0758ce55; }
+        .crm-side-rate { background: #ffffff0f; border: 1px solid #ffffff1f; border-radius: 11px; padding: 10px; margin: 0 4px 10px; }
+        .crm-side-rate label { color: #9eacc8; font-size: 11px; margin-bottom: 6px; display: block; }
+        .crm-side-rate-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .crm-side-rate input { background: #fff; color: #111b35; padding: 5px 7px; min-height: 32px; font-size: 13px; border-radius: 7px; border: 0; }
+        .crm-side-rate .btn { width: 100%; padding: 6px 10px; font-size: 12px; background: #fff; color: #1769e8; }
+        .crm-side-rate .btn:hover { background: #eaf2ff; }
 
     </style>
 </head>
@@ -626,7 +632,7 @@
             if (manualAlert) showNotice('Не удалось получить курс с сайта НБРБ.', 'Ошибка сети', '🌐');
         }
     }
-    function applySettingsToUI() {
+      function applySettingsToUI() {
         document.getElementById('headerCompanyName').textContent = settings.companyName;
         const effectiveRate = (settings.eurRate * (1 + (settings.rateMarkup || 0) / 100)).toFixed(4);
         const rateInfo = ` | Курс расчета: ${effectiveRate} BYN/EUR`;
@@ -646,15 +652,19 @@
         document.getElementById('adminCompanyName').value = settings.companyName;
         document.getElementById('adminPhone').value = settings.phone;
         if (document.getElementById('adminLegalAddress')) document.getElementById('adminLegalAddress').value = settings.legalAddress || '';
+        if (document.getElementById('adminPostalAddress')) document.getElementById('adminPostalAddress').value = settings.postalAddress || '';
+        if (document.getElementById('adminBankAccount')) document.getElementById('adminBankAccount').value = settings.bankAccount || '';
         if (document.getElementById('adminUnp')) document.getElementById('adminUnp').value = settings.unp || '';
         if (document.getElementById('adminWebsite')) document.getElementById('adminWebsite').value = settings.website || '';
         document.getElementById('adminMinOrder').value = settings.minOrder;
-        document.getElementById('adminEurRate').value = settings.eurRate || 3.50;
-        document.getElementById('adminRateMarkup').value = settings.rateMarkup ?? 3;
+        if (document.getElementById('adminEurRate')) document.getElementById('adminEurRate').value = settings.eurRate || 3.50;
+        if (document.getElementById('adminRateMarkup')) document.getElementById('adminRateMarkup').value = settings.rateMarkup ?? 3;
         const resInput = document.getElementById('adminReserveHours');
         if (resInput) resInput.value = settings.reserveHours ?? 48;
         if (document.getElementById('adminPromoTitle')) document.getElementById('adminPromoTitle').value = settings.promoTitle ?? 'Специальные предложения для вас';
         if (document.getElementById('adminPromoText')) document.getElementById('adminPromoText').value = settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.';
+        const clearPromoBtn = document.getElementById('clearPromoImgBtn');
+        if (clearPromoBtn) clearPromoBtn.style.display = settings.promoImage ? 'inline' : 'none';
 
         updateRatePreview();
         const hintEl = document.getElementById('settingsSummaryHint');
@@ -668,6 +678,8 @@
         const previewEl = document.getElementById('effectiveRatePreview');
         if (previewEl) previewEl.textContent = rate > 0 ? `→ итог: ${effective} BYN` : '';
     }
+ 
+  
 
     let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
 
@@ -1255,15 +1267,27 @@
         closeOrderModal();
     }
 
+        function saveSidebarRate() {
+        const rate = parseFloat(document.getElementById('adminEurRate')?.value);
+        const markup = parseFloat(document.getElementById('adminRateMarkup')?.value);
+        if (!isNaN(rate) && rate > 0) settings.eurRate = rate;
+        if (!isNaN(markup)) settings.rateMarkup = markup;
+        localStorage.setItem('b2b_settings', JSON.stringify(settings));
+        applySettingsToUI();
+        if (currentClient) { renderCatalog(false); updateCart(); }
+    }
+
     function saveSettings() {
         settings.companyName = document.getElementById('adminCompanyName').value;
         settings.phone = document.getElementById('adminPhone').value;
         settings.legalAddress = document.getElementById('adminLegalAddress').value.trim();
+        settings.postalAddress = document.getElementById('adminPostalAddress').value.trim();
+        settings.bankAccount = document.getElementById('adminBankAccount').value.trim();
         settings.unp = document.getElementById('adminUnp').value.trim();
         settings.website = document.getElementById('adminWebsite').value.trim();
         settings.minOrder = parseFloat(document.getElementById('adminMinOrder').value) || 0;
-        settings.eurRate = parseFloat(document.getElementById('adminEurRate').value) || 3.50;
-        settings.rateMarkup = parseFloat(document.getElementById('adminRateMarkup').value) || 0;
+        if (document.getElementById('adminEurRate')) settings.eurRate = parseFloat(document.getElementById('adminEurRate').value) || 3.50;
+        if (document.getElementById('adminRateMarkup')) settings.rateMarkup = parseFloat(document.getElementById('adminRateMarkup').value) || 0;
         settings.reserveHours = parseInt(document.getElementById('adminReserveHours').value) || 48;
         settings.promoTitle = (document.getElementById('adminPromoTitle')?.value || '').trim();
         settings.promoText = (document.getElementById('adminPromoText')?.value || '').trim();
@@ -1272,6 +1296,29 @@
         applySettingsToUI();
         showNotice('Настройки компании, реквизиты и курс валюты сохранены!', 'Сохранено', '✅');
     }
+
+    function handlePromoImageUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            settings.promoImage = evt.target.result;
+            localStorage.setItem('b2b_settings', JSON.stringify(settings));
+            applySettingsToUI();
+            if (window.crmUpdateStats) window.crmUpdateStats();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearPromoImage() {
+        settings.promoImage = '';
+        const inp = document.getElementById('adminPromoImageInput');
+        if (inp) inp.value = '';
+        localStorage.setItem('b2b_settings', JSON.stringify(settings));
+        applySettingsToUI();
+        if (window.crmUpdateStats) window.crmUpdateStats();
+    }
+
 
     function handleLogoUpload(e) {
         const file = e.target.files[0];
@@ -1723,7 +1770,7 @@
         const adminRoot = document.getElementById('adminView');
         if (!container || !buyerRoot || !adminRoot || !catalogRoot) return;
 
-                const sidebar = document.createElement('aside');
+                       const sidebar = document.createElement('aside');
         sidebar.className = 'crm-sidebar';
         sidebar.innerHTML = '<div class="crm-brand"><div class="crm-brand-mark">C</div><div><strong>CRM</strong><small>B2B MANAGEMENT</small></div></div>' +
             '<div class="crm-nav-label">Рабочее пространство</div>' +
@@ -1738,9 +1785,21 @@
             '<button type="button" data-page="admin-journal" data-admin-only><span class="nav-ico">▧</span>Заказы и резервы</button>' +
             '<button type="button" data-page="admin-company" data-admin-only><span class="nav-ico">⚙</span>Компания и настройки</button></nav>' +
             '<div class="crm-sidebar-spacer"></div>' +
+            '<div class="crm-side-rate" data-admin-only style="display:none;">' +
+                '<label>Курс EUR НБРБ (BYN) + %</label>' +
+                '<div class="crm-side-rate-row">' +
+                    '<input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" onchange="saveSidebarRate()" style="flex:1; min-width:0;">' +
+                    '<div style="position:relative; width:62px; flex-shrink:0;">' +
+                        '<input type="number" step="0.1" id="adminRateMarkup" value="3" onchange="saveSidebarRate()" style="padding-right:18px;">' +
+                        '<span style="position:absolute; right:6px; top:50%; transform:translateY(-50%); color:#748099; font-size:11px; pointer-events:none;">%</span>' +
+                    '</div>' +
+                '</div>' +
+                '<button type="button" class="btn" onclick="fetchNbrbRate(true)">↻ НБРБ</button>' +
+            '</div>' +
             '<div class="crm-side-switch"><button type="button" id="crmSwitchBuyer" class="is-active">Кабинет<br>покупателя</button><button type="button" id="crmSwitchAdmin">Кабинет<br>поставщика</button></div>' +
             '<div class="crm-user"><div class="crm-avatar">U</div><div><strong id="crmSideUser">Пользователь</strong><small id="crmSideRole">Кабинет покупателя</small></div></div>';
         document.body.insertBefore(sidebar, container);
+
 
    
         const dash = document.createElement('section');
@@ -1941,15 +2000,21 @@
             if (promoBanner) {
                 const pTitle = settings.promoTitle ?? 'Специальные предложения для вас';
                 const pText = settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.';
-                if (!pTitle && !pText) {
+                if (!pTitle && !pText && !settings.promoImage) {
                     promoBanner.style.display = 'none';
                 } else {
                     promoBanner.style.display = 'flex';
+                    const iconBox = promoBanner.querySelector('.crm-promo-icon');
+                    if (iconBox) {
+                        iconBox.innerHTML = settings.promoImage
+                            ? `<img src="${settings.promoImage}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
+                            : '%';
+                    }
                     document.getElementById('crmPromoTitleDisplay').textContent = pTitle || 'Специальное предложение';
                     document.getElementById('crmPromoTextDisplay').textContent = pText;
                 }
             }
-        }
+
         function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
