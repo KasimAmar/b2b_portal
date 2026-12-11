@@ -309,50 +309,43 @@
         </div>
     </div>
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
-    <div id="adminView" class="hidden">
-        <div class="card">
-            <div style="margin-bottom: 16px;">
-                <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
-                <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
+           <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+                <div>
+                    <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
+                    <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
+                </div>
+                <div style="min-width: 240px;">
+                    <label style="font-size: 12px;">Логотип компании (PNG/JPG)</label>
+                    <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding: 5px 8px; min-height: 34px; font-size: 12px;">
+                </div>
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 16px;">
                 <div class="grid-2">
-                    <div class="form-group"><label>Название вашей компании</label><input type="text" id="adminCompanyName" placeholder="ООО 'ФурНова'"></div>
-                    <div class="form-group"><label>Юридический адрес (для прайса и счетов)</label><input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ..."></div>
-                    <div class="form-group"><label>УНП компании</label><input type="text" id="adminUnp" placeholder="190000000"></div>
-                    <div class="form-group"><label>Сайт компании</label><input type="text" id="adminWebsite" placeholder="www.furnova.by"></div>
-                    <div class="form-group"><label>Телефон отдела продаж</label><input type="text" id="adminPhone" placeholder="+375 29 1234567"></div>
-                    <div class="form-group"><label>Минимальная сумма оптового заказа (руб.)</label><input type="number" id="adminMinOrder" placeholder="0"></div>
-                </div>
-                <div class="grid-2">
-                    <div class="form-group"><label>Срок резерва по счету (часов)</label><input type="number" id="adminReserveHours" value="48" min="1" max="720"></div>
-                    <div class="form-group">
-                        <label>Курс EUR НБРБ (BYN) + надбавка (%) <span id="effectiveRatePreview" style="font-weight: 400; color: var(--primary);"></span></label>
-                        <div style="display: flex; gap: 8px; align-items: stretch;">
-                            <input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" oninput="updateRatePreview()" style="flex: 1; min-width: 0;">
-                            <div style="position: relative; width: 95px; flex-shrink: 0;">
-                                <input type="number" step="0.1" id="adminRateMarkup" value="3" oninput="updateRatePreview()" style="padding-right: 24px;">
-                                <span style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">%</span>
-                            </div>
-                            <button type="button" class="btn btn-outline" onclick="fetchNbrbRate(true)" style="white-space: nowrap; flex-shrink: 0; padding: 8px 14px;">↻ НБРБ</button>
+                    <div>
+                        <div class="form-group"><label>Название вашей компании</label><input type="text" id="adminCompanyName" placeholder="ООО 'Фирма'"></div>
+                        <div class="form-group"><label>УНП компании</label><input type="text" id="adminUnp" placeholder="190000000"></div>
+                        <div class="form-group"><label>Р/с:</label><input type="text" id="adminBankAccount" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
+                        <div class="form-group"><label>Юридический адрес (для прайса и счетов)</label><input type="text" id="adminLegalAddress" placeholder="220056, г. Минск, ул. ..."></div>
+                        <div class="form-group"><label>Почтовый адрес</label><input type="text" id="adminPostalAddress" placeholder="220056, г. Минск, ул. ..."></div>
+                        <div class="form-group"><label>Телефон отдела продаж</label><input type="text" id="adminPhone" placeholder="+375 29 1234567"></div>
+                        <button type="button" class="btn" style="margin-top: 6px;" onclick="saveSettings()">Сохранить настройки</button>
+                    </div>
+                    <div>
+                        <div class="form-group"><label>Сайт компании</label><input type="text" id="adminWebsite" placeholder="www.furnova.by"></div>
+                        <div class="form-group"><label>Срок резерва по счету (часов)</label><input type="number" id="adminReserveHours" value="48" min="1" max="720"></div>
+                        <div class="form-group"><label>Минимальная сумма оптового заказа (руб.)</label><input type="number" id="adminMinOrder" placeholder="0"></div>
+                        <div class="form-group"><label>Заголовок спецпредложения (акции на главной)</label><input type="text" id="adminPromoTitle" placeholder="Специальные предложения для вас"></div>
+                        <div class="form-group"><label>Текст спецпредложения (оставьте пустым, чтобы скрыть баннер)</label><input type="text" id="adminPromoText" placeholder="Получите дополнительную скидку 5% при заказе от 500 руб."></div>
+                        <div class="form-group">
+                            <label>Фото для рекламного баннера <button type="button" id="clearPromoImgBtn" onclick="clearPromoImage()" style="display:none; background:none; border:0; color:var(--danger); font-size:11px; cursor:pointer; padding:0 4px;">✕ удалить</button></label>
+                            <input type="file" id="adminPromoImageInput" accept="image/*" onchange="handlePromoImageUpload(event)">
                         </div>
                     </div>
-                  <div class="form-group"><label>Логотип компании (PNG/JPG)</label><input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)"></div>
                 </div>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label>Заголовок спецпредложения (акции на главной)</label>
-                        <input type="text" id="adminPromoTitle" placeholder="Специальные предложения для вас">
-                    </div>
-                    <div class="form-group">
-                        <label>Текст спецпредложения (оставьте пустым, чтобы скрыть баннер)</label>
-                        <input type="text" id="adminPromoText" placeholder="Получите дополнительную скидку 5% при заказе от 500 руб.">
-                    </div>
-                </div>
-                <button type="button" class="btn" onclick="saveSettings()">Сохранить настройки</button>
             </div>
         </div>
-
+               
         <div class="card">
             <div style="margin-bottom: 16px;">
                 <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
@@ -2014,7 +2007,7 @@
                     document.getElementById('crmPromoTextDisplay').textContent = pText;
                 }
             }
-
+}
         function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
@@ -2038,7 +2031,8 @@
         function setMode(mode, targetPage = null) {
             const isBuyer = mode !== 'admin';
             sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
-            sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
+            sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : (x.classList.contains('crm-side-rate') ? 'block' : 'flex'));
+
             document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
             if (modeBuyer) modeBuyer.classList.toggle('is-active', isBuyer);
             if (modeAdmin) modeAdmin.classList.toggle('is-active', !isBuyer);
