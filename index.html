@@ -1990,25 +1990,37 @@
                 }
             }
 
-            const promoBanner = document.getElementById('crmPromoBanner');
+                       const promoBanner = document.getElementById('crmPromoBanner');
             if (promoBanner) {
                 const pTitle = settings.promoTitle ?? 'Специальные предложения для вас';
                 const pText = settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.';
+                const titleEl = document.getElementById('crmPromoTitleDisplay');
+                const textEl = document.getElementById('crmPromoTextDisplay');
+                const iconBox = promoBanner.querySelector('.crm-promo-icon');
+
                 if (!pTitle && !pText && !settings.promoImage) {
                     promoBanner.style.display = 'none';
                 } else {
                     promoBanner.style.display = 'flex';
-                    const iconBox = promoBanner.querySelector('.crm-promo-icon');
-                    if (iconBox) {
-                        iconBox.innerHTML = settings.promoImage
-                            ? `<img src="${settings.promoImage}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
-                            : '%';
+                    if (iconBox) iconBox.innerHTML = '%';
+
+                    if (settings.promoImage) {
+                        promoBanner.style.background = `linear-gradient(90deg, rgba(16, 30, 58, 0.78) 0%, rgba(16, 30, 58, 0.45) 100%), url("${settings.promoImage}") center / cover no-repeat`;
+                        promoBanner.style.borderColor = 'transparent';
+                        if (titleEl) titleEl.style.color = '#ffffff';
+                        if (textEl) textEl.style.color = '#e2e8f0';
+                    } else {
+                        promoBanner.style.background = '';
+                        promoBanner.style.borderColor = '';
+                        if (titleEl) titleEl.style.color = '';
+                        if (textEl) textEl.style.color = '';
                     }
-                    document.getElementById('crmPromoTitleDisplay').textContent = pTitle || 'Специальное предложение';
-                    document.getElementById('crmPromoTextDisplay').textContent = pText;
+
+                    if (titleEl) titleEl.textContent = pTitle;
+                    if (textEl) textEl.textContent = pText;
                 }
             }
-}
+        }
         function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
