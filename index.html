@@ -1438,8 +1438,44 @@
         }).join('');
     }
 
-        function editClient(idx) {
+            function toggleClientForm() {
+        const wrap = document.getElementById('clientFormWrap');
+        if (!wrap) return;
+        if (wrap.classList.contains('hidden')) {
+            closeClientForm();
+            wrap.classList.remove('hidden');
+            document.getElementById('newClientName')?.focus();
+        } else {
+            closeClientForm();
+        }
+    }
+
+    function closeClientForm() {
+        const wrap = document.getElementById('clientFormWrap');
+        if (wrap) wrap.classList.add('hidden');
+        document.getElementById('editClientId').value = '';
+        ['newClientName', 'newClientUnp', 'newClientBank', 'newClientLegalAddr', 'newClientPostalAddr', 'newClientPhone'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        document.getElementById('newClientDiscount').value = '0';
+        document.getElementById('newClientDelay').value = '0';
+        const codeInput = document.getElementById('newClientCode');
+        if (codeInput) {
+            codeInput.value = '';
+            codeInput.placeholder = '1001';
+            codeInput.disabled = false;
+            codeInput.style.backgroundColor = '';
+        }
+        const saveBtn = document.getElementById('saveClientBtn');
+        if (saveBtn) saveBtn.textContent = 'Сохранить';
+    }
+
+    function editClient(idx) {
         const c = clients[idx];
+        const wrap = document.getElementById('clientFormWrap');
+        if (wrap) wrap.classList.remove('hidden');
+
         document.getElementById('editClientId').value = c.id;
         document.getElementById('newClientName').value = c.name || '';
         document.getElementById('newClientUnp').value = c.unp || '';
@@ -1453,6 +1489,7 @@
         document.getElementById('newClientDiscount').value = c.discount;
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
+        wrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function addClient() {
@@ -1485,13 +1522,7 @@
         }
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
-        document.getElementById('editClientId').value = '';
-        ['newClientName', 'newClientUnp', 'newClientBank', 'newClientLegalAddr', 'newClientPostalAddr', 'newClientPhone'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        codeInput.value = ''; codeInput.placeholder = '1001'; codeInput.disabled = false; codeInput.style.backgroundColor = '';
-        document.getElementById('saveClientBtn').textContent = 'Добавить';
+        closeClientForm();
     }
 
 
