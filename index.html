@@ -665,15 +665,14 @@
         if (hintEl) hintEl.textContent = `(${settings.companyName} • Курс: ${effectiveRate} BYN)`;
     }
 
-    function updateRatePreview() {
+        function updateRatePreview() {
         const rate = parseFloat(document.getElementById('adminEurRate')?.value) || 0;
         const markup = parseFloat(document.getElementById('adminRateMarkup')?.value) || 0;
         const effective = (rate * (1 + markup / 100)).toFixed(4);
         const previewEl = document.getElementById('effectiveRatePreview');
-        if (previewEl) previewEl.textContent = rate > 0 ? `→ итог: ${effective} BYN` : '';
+        if (previewEl) previewEl.textContent = rate > 0 ? `= ${effective}` : '';
     }
- 
-  
+
 
     let isAdminAuth = sessionStorage.getItem('b2b_admin_auth') === 'true';
 
@@ -1780,7 +1779,8 @@
             '<button type="button" data-page="admin-company" data-admin-only><span class="nav-ico">⚙</span>Компания и настройки</button></nav>' +
             '<div class="crm-sidebar-spacer"></div>' +
             '<div class="crm-side-rate" data-admin-only style="display:none;">' +
-                '<label>Курс EUR НБРБ (BYN) + %</label>' +
+                '<label>Курс EUR НБРБ (BYN) + % <strong id="effectiveRatePreview" style="color:#fff;"></strong></label>' +
+
                 '<div class="crm-side-rate-row">' +
                     '<input type="number" step="0.0001" id="adminEurRate" placeholder="3.5000" onchange="saveSidebarRate()" style="flex:1; min-width:0;">' +
                     '<div style="position:relative; width:62px; flex-shrink:0;">' +
