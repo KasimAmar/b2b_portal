@@ -1568,7 +1568,7 @@
                 <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button></td></tr>`;
         }).join('');
     }
-        function renderBuyerReserves() {
+           function renderBuyerReserves() {
         const tbody = document.getElementById('buyerReservesTableBody');
         if (!tbody || !currentClient) return;
         const now = Date.now();
@@ -1587,16 +1587,26 @@
             const expDate = new Date(o.expiresAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             const statusHtml = `<span class="badge badge-yellow">Резерв до ${expDate} (~${hoursLeft} ч.)</span>`;
 
+            const extendBtnHtml = o.extended
+                ? `<button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px; opacity: 0.6;" disabled>✓ Продлено</button>`
+                : `<button type="button" class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="extendBuyerReserve(${o.id})">↻ Продлить (+1 дн.)</button>`;
+
             return `<tr>
                 <td><strong>№ ${o.invoiceNum}</strong></td>
                 <td style="font-size: 13px;">${o.date}</td>
                 <td style="font-size: 13px; max-width: 320px;">${itemsSummary}</td>
                 <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td>
                 <td>${statusHtml}</td>
-                <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button></td>
+                <td>
+                    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                        ${extendBtnHtml}
+                        <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button>
+                    </div>
+                </td>
             </tr>`;
         }).join('');
     }
+
         async function extendBuyerReserve(orderId) {
         const order = orders.find(o => o.id === orderId);
         if (!order || order.status !== 'reserved') return;
@@ -1859,15 +1869,20 @@
                 if (myActiveReserves.length === 0) {
                     resBody.innerHTML = 'У вас нет активных резервов';
                 } else {
-                    const nearest = myActiveReserves.slice().sort((a, b) => a.expiresAt - b.expiresAt)[0];
+                                       const nearest = myActiveReserves.slice().sort((a, b) => a.expiresAt - b.expiresAt)[0];
                     const totalHours = (settings.reserveHours || 48) + (nearest.extended ? 24 : 0);
                     const hoursLeft = Math.max(1, Math.round((nearest.expiresAt - now) / 3600000));
                     const pct = Math.min(100, Math.max(8, Math.round((hoursLeft / totalHours) * 100)));
+
+                    const extendHomeBtn = nearest.extended
+                        ? `<button type="button" class="btn btn-outline" disabled style="opacity:0.65;">✓ Резерв продлен (+1 дн.)</button>`
+                        : `<button type="button" class="btn" onclick="extendBuyerReserve(${nearest.id})">↻ Продлить резерв (+1 дн.)</button>`;
+
                     resBody.innerHTML =
                         `<div style="font-size:12px; color:#5b6b88; margin-bottom:8px;">Ближайший резерв: <strong>Счет № ${nearest.invoiceNum}</strong> на сумму <strong>${nearest.totalWithVat.toFixed(2)}${BYN_ICON}</strong></div>` +
                         `<div class="crm-progress-row"><div class="crm-progress-track"><div class="crm-progress-fill" style="width:${pct}%"></div></div><span class="crm-reserve-time">◷ Осталось: ${hoursLeft} ч.</span></div>` +
                         `<div class="crm-reserve-actions">` +
-                            `<button type="button" class="btn" onclick="extendBuyerReserve(${nearest.id})">↻ Продлить резерв</button>` +
+                            `${extendHomeBtn}` +
                             `<button type="button" class="btn btn-outline" onclick="cancelBuyerReserve(${nearest.id})">Отменить</button>` +
                         `</div>`;
                 }
