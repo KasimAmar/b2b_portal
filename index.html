@@ -138,10 +138,9 @@
         @media(max-width: 1100px) { body.crm-redesigned { padding-left: 218px; } .crm-sidebar { width: 218px; } .crm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } body.crm-redesigned #buyerView .buyer-layout { grid-template-columns: 1fr; } }
         @media(max-width: 720px) { body.crm-redesigned { padding-left: 0; padding-bottom: 72px; } .crm-sidebar { inset: auto 0 0; width: 100%; height: 66px; padding: 6px 8px; flex-direction: row; align-items: center; justify-content: center; } .crm-brand, .crm-nav-label, .crm-sidebar-spacer, .crm-user { display: none; } .crm-nav { width: 100%; display: flex; flex-direction: row; justify-content: space-around; gap: 4px; } .crm-nav button { width: auto; flex: 1; justify-content: center; flex-direction: column; gap: 3px; padding: 7px 3px; font-size: 10px; } .crm-nav .nav-ico { font-size: 16px; } body.crm-redesigned .container { padding: 14px 12px 30px; } .crm-top-actions { display: none; } .crm-stats { gap: 9px; } .crm-quick-actions, .crm-admin-overview { grid-template-columns: 1fr; } }
         .crm-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 16px; }
-        .crm-home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; height: 100%; }
-        .crm-home-col:last-child > .card { flex: 1 1 auto; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; margin-bottom: 0 !important; }
-        .crm-home-col:last-child > .card > div:last-child { flex: 1; display: flex; flex-direction: column; }
-        .crm-home-col:last-child table { flex: 1; }
+        .crm-home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .crm-home-col:last-child > .card { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; margin-bottom: 0 !important; }
+
 
 
         .crm-home-stats-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -2018,22 +2017,35 @@
                 }
             }
 
-                       const promoBanner = document.getElementById('crmPromoBanner');
+                         const promoBanner = document.getElementById('crmPromoBanner');
             if (promoBanner) {
-                const pTitle = settings.promoTitle ?? 'Специальные предложения для вас';
-                const pText = settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.';
+                const pTitle = (settings.promoTitle ?? 'Специальные предложения для вас').trim();
+                const pText = (settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.').trim();
+                const leftBox = promoBanner.querySelector('.crm-promo-left');
                 const titleEl = document.getElementById('crmPromoTitleDisplay');
                 const textEl = document.getElementById('crmPromoTextDisplay');
-                const iconBox = promoBanner.querySelector('.crm-promo-icon');
 
                 if (!pTitle && !pText && !settings.promoImage) {
                     promoBanner.style.display = 'none';
                 } else {
                     promoBanner.style.display = 'flex';
-                    if (iconBox) iconBox.innerHTML = '%';
+                    promoBanner.style.minHeight = '96px';
+
+                    if (!pTitle && !pText) {
+                        if (leftBox) leftBox.style.display = 'none';
+                        promoBanner.style.justifyContent = 'flex-end';
+                    } else {
+                        if (leftBox) leftBox.style.display = 'flex';
+                        promoBanner.style.justifyContent = 'space-between';
+                        if (titleEl) titleEl.textContent = pTitle;
+                        if (textEl) textEl.textContent = pText;
+                    }
 
                     if (settings.promoImage) {
-                        promoBanner.style.background = `linear-gradient(90deg, rgba(16, 30, 58, 0.78) 0%, rgba(16, 30, 58, 0.45) 100%), url("${settings.promoImage}") center / cover no-repeat`;
+                        const overlay = (pTitle || pText)
+                            ? 'linear-gradient(90deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.15) 45%, rgba(15, 23, 42, 0) 100%), '
+                            : '';
+                        promoBanner.style.background = `${overlay}url("${settings.promoImage}") center / cover no-repeat`;
                         promoBanner.style.borderColor = 'transparent';
                         if (titleEl) titleEl.style.color = '#ffffff';
                         if (textEl) textEl.style.color = '#e2e8f0';
@@ -2043,12 +2055,9 @@
                         if (titleEl) titleEl.style.color = '';
                         if (textEl) textEl.style.color = '';
                     }
-
-                    if (titleEl) titleEl.textContent = pTitle;
-                    if (textEl) textEl.textContent = pText;
                 }
             }
-        }
+
         function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
