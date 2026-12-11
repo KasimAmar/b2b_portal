@@ -1554,29 +1554,31 @@
         showNotice(`Счет № ${order.invoiceNum} отмечен как оплаченный, остатки списаны.`, 'Оплата подтверждена', '✅');
     }
 
-    function renderBuyerOrders() {
+        function renderBuyerOrders() {
         const tbody = document.getElementById('buyerOrdersTableBody');
         if (!tbody || !currentClient) return;
         const now = Date.now();
-        const clientOrders = orders.filter(o => o.clientName === currentClient.name);
-        if (clientOrders.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">У вас пока нет оформленных заказов</td></tr>'; return; }
+        const clientOrders = orders.filter(
+            o => o.clientName === currentClient.name && !(o.status === 'reserved' && o.expiresAt > now)
+        );
+        if (clientOrders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">У вас пока нет завершенных или отмененных заказов</td></tr>';
+            return;
+        }
 
         tbody.innerHTML = clientOrders.map(o => {
             const itemsSummary = o.items.map(i => `${i.sku} (${i.qty} ${i.unit})`).join(', ');
             let statusHtml = '';
             if (o.status === 'paid') statusHtml = '<span class="badge badge-green">Оплачен</span>';
             else if (o.status === 'cancelled') statusHtml = '<span class="badge" style="background:#f3f4f6; color:#6b7280;">Отменен</span>';
-            else if (o.expiresAt <= now) statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Срок резерва истек</span>';
-            else {
-                const hoursLeft = Math.max(1, Math.round((o.expiresAt - now) / 3600000));
-                const expDate = new Date(o.expiresAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-                statusHtml = `<span class="badge badge-yellow">Резерв до ${expDate} (~${hoursLeft} ч.)</span>`;
-            }
+            else statusHtml = '<span class="badge" style="background:#fee2e2; color:#991b1b;">Срок резерва истек</span>';
+
             return `<tr><td><strong>№ ${o.invoiceNum}</strong></td><td style="font-size: 13px;">${o.date}</td><td style="font-size: 13px; max-width: 320px;">${itemsSummary}</td>
                 <td class="price-cell"><strong>${o.totalWithVat.toFixed(2)}${BYN_ICON}</strong></td><td>${statusHtml}</td>
                 <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12px;" onclick="downloadOrderExcel(${o.id})">Скачать Excel</button></td></tr>`;
         }).join('');
     }
+
            function renderBuyerReserves() {
         const tbody = document.getElementById('buyerReservesTableBody');
         if (!tbody || !currentClient) return;
@@ -1801,7 +1803,7 @@
         bHome.querySelector('.crm-page-heading').style.display = 'none';
 
         const bCatalog = makePage(buyerPages, 'buyer-catalog', 'Каталог товаров', 'Выберите товары и добавьте их в заказ');
-        const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История покупок и активные резервы');
+        const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История состоявшихся и отмененных заказов');
         const bReserves = makePage(buyerPages, 'buyer-reserves', 'Активные резервы', 'Товары, забронированные по вашим счетам');
         bReserves.insertAdjacentHTML('beforeend',
             '<div class="card"><h3>Действующие резервы по счетам</h3>' +
@@ -1862,7 +1864,10 @@
             const myActiveReserves = myOrders.filter(o => o.status === 'reserved' && o.expiresAt > now);
 
             const os = document.getElementById('crmOrdersStat');
-            if (os) os.textContent = String(myOrders.length);
+            const myHistoryOrders = myOrders.filter(o => !(o.status === 'reserved' && o.expiresAt > now));
+            const os = document.getElementById('crmOrdersStat');
+            if (os) os.textContent = String(myHistoryOrders.length);
+
 
             const rs = document.getElementById('crmReserveStat');
             if (rs) rs.textContent = String(myActiveReserves.length);
