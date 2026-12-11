@@ -1792,6 +1792,8 @@
         }
 
         const bHome = makePage(buyerPages, 'buyer-home', 'Главная', 'Ваши покупки и персональные условия');
+        bHome.querySelector('.crm-page-heading').style.display = 'none';
+
         const bCatalog = makePage(buyerPages, 'buyer-catalog', 'Каталог товаров', 'Выберите товары и добавьте их в заказ');
         const bOrders = makePage(buyerPages, 'buyer-orders', 'Мои заказы', 'История покупок и активные резервы');
         const bReserves = makePage(buyerPages, 'buyer-reserves', 'Активные резервы', 'Товары, забронированные по вашим счетам');
@@ -1933,7 +1935,7 @@
             host.querySelectorAll('.crm-page').forEach(p => p.classList.toggle('is-current', p.dataset.page === page));
             sidebar.querySelectorAll('.crm-nav button[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
             const labels = {
-                'buyer-home': 'Главная', 'buyer-catalog': 'Каталог и корзина', 'buyer-orders': 'Мои заказы', 'buyer-reserves': 'Активные резервы', 'buyer-profile': 'Профиль и реквизиты',
+                'buyer-home': 'Кабинет покупателя', 'buyer-catalog': 'Каталог и корзина', 'buyer-orders': 'Мои заказы', 'buyer-reserves': 'Активные резервы', 'buyer-profile': 'Профиль и реквизиты',
                 'admin-home': 'Обзор', 'admin-clients': 'Клиенты', 'admin-price': 'Прайс-лист', 'admin-journal': 'Заказы и резервы', 'admin-company': 'Компания и настройки'
             };
             const crumb = document.getElementById('crmCrumb');
