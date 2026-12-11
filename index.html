@@ -236,8 +236,8 @@
                                     <th style="vertical-align: top;">Артикул</th>
                                     <th style="vertical-align: top;">Наименование</th>
                                     <th style="text-align: center; vertical-align: top;">Остаток</th>
-                                    <th style="white-space: nowrap; text-align: center; vertical-align: top;">Базовая цена<br><small style="font-weight: 400;">(без НДС)</small></th>
-                                    <th style="white-space: nowrap; text-align: center; vertical-align: top;">Ваша цена<br><small style="font-weight: 400;">(без НДС)</small></th>
+                                    <th style="white-space: nowrap; text-align: center; vertical-align: top;">Базовая цена<br><small style="font-weight: 400;">(с НДС)</small></th>
+                                    <th style="white-space: nowrap; text-align: center; vertical-align: top;">Ваша цена<br><small style="font-weight: 400;">(с НДС)</small></th>
                                     <th style="white-space: nowrap; vertical-align: top;">Заказ (шт.)</th>
                                 </tr>
                             </thead>
@@ -779,7 +779,7 @@
             [settings.unp ? `УНП ${settings.unp}` : ""], [settings.website || ""], [],
             [`ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}`],
             [`Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}`], [],
-            ["№", "Артикул", "Наименование товара", "Ед. изм.", "Базовая цена, EUR (без НДС)", `Ваша цена (-${discount}%), EUR (без НДС)`]
+            ["№", "Артикул", "Наименование товара", "Ед. изм.", "Базовая цена, EUR (с НДС)", `Ваша цена (-${discount}%), EUR (с НДС)`]
         ];
         let idx = 1;
         products.forEach(p => {
@@ -853,7 +853,7 @@
             `</div><div class="title">ПРАЙС-ЛИСТ ПОСТАВЩИКА: ${settings.companyName}</div>` +
             `<div class="subtitle">Клиент: ${currentClient.name} | Персональная скидка: ${discount}% | Дата: ${today}</div>` +
             '<table><colgroup><col style="width:5%;"><col style="width:19%;"><col style="width:44%;"><col style="width:7%;"><col style="width:12%;"><col style="width:13%;"></colgroup>' +
-            `<thead><tr class="page-spacer"><td colspan="6"></td></tr><tr><th>№</th><th>Артикул</th><th>Наименование товара</th><th>Ед. изм.</th><th>Базовая цена, EUR (без НДС)</th><th>Ваша цена (-${discount}%), EUR (без НДС)</th></tr></thead>` +
+            `<thead><tr class="page-spacer"><td colspan="6"></td></tr><tr><th>№</th><th>Артикул</th><th>Наименование товара</th><th>Ед. изм.</th><th>Базовая цена, EUR (с НДС)</th><th>Ваша цена (-${discount}%), EUR (с НДС)</th></tr></thead>` +
             `<tbody>${rowsHtml}</tbody><tfoot><tr class="page-spacer"><td colspan="6"></td></tr></tfoot></table>` +
             '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},250);};</scr' + 'ipt></body></html>');
         printWin.document.close();
