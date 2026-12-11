@@ -1726,12 +1726,7 @@
             '<div class="crm-user"><div class="crm-avatar">U</div><div><strong id="crmSideUser">Пользователь</strong><small id="crmSideRole">Кабинет покупателя</small></div></div>';
         document.body.insertBefore(sidebar, container);
 
-
-        const top = document.createElement('div');
-        top.className = 'crm-topbar';
-        top.innerHTML = '<div class="crm-breadcrumb"><span>⌂</span><strong id="crmCrumb">Кабинет покупателя</strong></div><div class="crm-top-actions"><button type="button" class="btn btn-outline" id="crmSwitchBuyer">Кабинет покупателя</button><button type="button" class="btn" id="crmSwitchAdmin">Кабинет поставщика</button></div>';
-        container.insertBefore(top, container.firstChild);
-
+   
         const dash = document.createElement('section');
         dash.id = 'crmBuyerDashboard';
         dash.innerHTML =
