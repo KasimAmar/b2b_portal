@@ -415,14 +415,21 @@
         <div class="card">
             <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
             <input type="hidden" id="editClientId" value="">
-            <div style="display: grid; grid-template-columns: 1.5fr 2fr 1fr 0.8fr 0.8fr auto; gap: 10px; align-items: end; margin: 16px 0;">
-                <div><label>Название организации</label><input type="text" id="newClientName" placeholder="Клиент 1"></div>
-                <div><label>Адрес, УНП, телефон (для счета)</label><input type="text" id="newClientRequisites" placeholder="Адрес, УНП, телефон"></div>
-                <div><label>Код доступа</label><input type="text" id="newClientCode" placeholder="1001"></div>
-                <div><label>Скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
-                <div><label>Отсрочка (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
+            <div class="grid-3" style="margin: 16px 0 10px;">
+                <div><label>Название организации *</label><input type="text" id="newClientName" placeholder="ООО «Костаинтерьер»"></div>
+                <div><label>УНП компании</label><input type="text" id="newClientUnp" placeholder="190000000"></div>
+                <div><label>Р/с</label><input type="text" id="newClientBank" placeholder="BY00 XXXX 0000 0000 0000 0000 0000"></div>
+                <div><label>Юридический адрес</label><input type="text" id="newClientLegalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                <div><label>Почтовый адрес</label><input type="text" id="newClientPostalAddr" placeholder="220056, г. Минск, ул. ..."></div>
+                <div><label>Телефон</label><input type="text" id="newClientPhone" placeholder="+375 29 1234567"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 16px;">
+                <div><label>Код доступа *</label><input type="text" id="newClientCode" placeholder="1001"></div>
+                <div><label>Персональная скидка (%)</label><input type="number" id="newClientDiscount" value="0"></div>
+                <div><label>Отсрочка платежа (дн.)</label><input type="number" id="newClientDelay" value="0"></div>
                 <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
+
             <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
                 <select id="clientConditionFilter" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
@@ -1411,11 +1418,15 @@
         }).join('');
     }
 
-    function editClient(idx) {
+        function editClient(idx) {
         const c = clients[idx];
         document.getElementById('editClientId').value = c.id;
-        document.getElementById('newClientName').value = c.name;
-        document.getElementById('newClientRequisites').value = c.requisites || '';
+        document.getElementById('newClientName').value = c.name || '';
+        document.getElementById('newClientUnp').value = c.unp || '';
+        document.getElementById('newClientBank').value = c.bankAccount || '';
+        document.getElementById('newClientLegalAddr').value = c.legalAddress || c.requisites || '';
+        document.getElementById('newClientPostalAddr').value = c.postalAddress || '';
+        document.getElementById('newClientPhone').value = c.phone || '';
         const codeInput = document.getElementById('newClientCode');
         if (c.codeHash) { codeInput.value = ''; codeInput.placeholder = '🔒 Защищен (только сброс)'; codeInput.disabled = true; codeInput.style.backgroundColor = '#f3f4f6'; }
         else { codeInput.value = c.code || ''; codeInput.placeholder = '1001'; codeInput.disabled = false; codeInput.style.backgroundColor = ''; }
@@ -1423,35 +1434,46 @@
         document.getElementById('newClientDelay').value = c.delayDays;
         document.getElementById('saveClientBtn').textContent = 'Сохранить';
     }
+
     function addClient() {
         const editId = document.getElementById('editClientId').value;
         const name = document.getElementById('newClientName').value.trim();
-        const requisites = document.getElementById('newClientRequisites').value.trim();
+        const unp = document.getElementById('newClientUnp').value.trim();
+        const bankAccount = document.getElementById('newClientBank').value.trim();
+        const legalAddress = document.getElementById('newClientLegalAddr').value.trim();
+        const postalAddress = document.getElementById('newClientPostalAddr').value.trim();
+        const phone = document.getElementById('newClientPhone').value.trim();
+        const requisites = [legalAddress, unp ? `УНП ${unp}` : '', phone].filter(Boolean).join(', ');
         const codeInput = document.getElementById('newClientCode');
         const code = codeInput.value.trim();
         const discount = parseFloat(document.getElementById('newClientDiscount').value) || 0;
         const delayDays = parseInt(document.getElementById('newClientDelay').value) || 0;
         if (!name) { showNotice('Укажите название клиента!', 'Заполните поля', '⚠️'); return; }
 
+        const extraFields = { name, unp, bankAccount, legalAddress, postalAddress, phone, requisites, discount, delayDays };
+
         if (editId) {
             const idx = clients.findIndex(c => String(c.id) === String(editId));
             if (idx >= 0) {
                 const existing = clients[idx];
                 if (!existing.codeHash && !code) { showNotice('Укажите код доступа для клиента!', 'Заполните поля', '⚠️'); return; }
-                clients[idx] = { ...existing, name, requisites, discount, delayDays, code: existing.codeHash ? '' : code, codeHash: existing.codeHash || '' };
+                clients[idx] = { ...existing, ...extraFields, code: existing.codeHash ? '' : code, codeHash: existing.codeHash || '' };
             }
         } else {
             if (!code) { showNotice('Укажите код доступа для нового клиента!', 'Заполните поля', '⚠️'); return; }
-            clients.push({ id: Date.now(), name, requisites, code, codeHash: '', discount, delayDays });
+            clients.push({ id: Date.now(), ...extraFields, code, codeHash: '' });
         }
         localStorage.setItem('b2b_clients', JSON.stringify(clients));
         renderClientsTable();
         document.getElementById('editClientId').value = '';
-        document.getElementById('newClientName').value = '';
-        document.getElementById('newClientRequisites').value = '';
+        ['newClientName', 'newClientUnp', 'newClientBank', 'newClientLegalAddr', 'newClientPostalAddr', 'newClientPhone'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
         codeInput.value = ''; codeInput.placeholder = '1001'; codeInput.disabled = false; codeInput.style.backgroundColor = '';
         document.getElementById('saveClientBtn').textContent = 'Добавить';
     }
+
 
     async function resetClientCode(idx) {
         const c = clients[idx];
@@ -1770,30 +1792,39 @@
         document.getElementById('orderModal').style.display = 'flex';
     }
 
-           function renderBuyerProfile() {
+              function renderBuyerProfile() {
         const box = document.getElementById('buyerProfileContent');
         if (!box || !currentClient) return;
         const delayText = currentClient.delayDays > 0 ? `Отсрочка платежа: ${currentClient.delayDays} дн.` : 'Предоплата 100%';
-        const reqText = currentClient.requisites ? currentClient.requisites : 'Реквизиты не указаны (обратитесь к поставщику)';
+        const legalAddr = currentClient.legalAddress || currentClient.requisites || '—';
 
         box.innerHTML =
-            `<div class="crm-profile-grid" style="margin-bottom: 18px;">` +
-                `<div class="crm-profile-item"><small>Наименование организации</small><strong>${currentClient.name}</strong></div>` +
-                `<div class="crm-profile-item"><small>Реквизиты (Адрес, УНП, телефон)</small><strong>${reqText}</strong></div>` +
-                `<div class="crm-profile-item"><small>Персональная скидка</small><strong style="color: var(--success);">${currentClient.discount}%</strong></div>` +
-                `<div class="crm-profile-item"><small>Условия оплаты по договору</small><strong>${delayText}</strong></div>` +
-            `</div>` +
-            `<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">` +
-                `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
-                    `<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>` +
-                    `<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>` +
+            `<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: stretch;">` +
+                `<div style="display: flex; flex-direction: column; gap: 12px;">` +
+                    `<div class="crm-profile-item"><small>Наименование организации</small><strong>${currentClient.name}</strong></div>` +
+                    `<div class="crm-profile-item"><small>УНП компании</small><strong>${currentClient.unp || '—'}</strong></div>` +
+                    `<div class="crm-profile-item"><small>Р/с:</small><strong>${currentClient.bankAccount || '—'}</strong></div>` +
+                    `<div class="crm-profile-item"><small>Юридический адрес</small><strong>${legalAddr}</strong></div>` +
+                    `<div class="crm-profile-item"><small>Почтовый адрес</small><strong>${currentClient.postalAddress || '—'}</strong></div>` +
+                    `<div class="crm-profile-item"><small>Телефон</small><strong>${currentClient.phone || '—'}</strong></div>` +
                 `</div>` +
-                `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
-                    `<button type="button" class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
-                    `<button type="button" class="btn btn-outline" style="color: var(--danger);" onclick="logoutBuyer()">Выйти из кабинета</button>` +
+                `<div style="display: flex; flex-direction: column; justify-content: space-between;">` +
+                    `<div style="display: flex; flex-direction: column; gap: 12px;">` +
+                        `<div class="crm-profile-item"><small>Условия оплаты по договору</small><strong>${delayText}</strong></div>` +
+                        `<div class="crm-profile-item"><small>Персональная скидка</small><strong style="color: var(--success);">${currentClient.discount}%</strong></div>` +
+                        `<div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 6px;">` +
+                            `<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>` +
+                            `<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>` +
+                        `</div>` +
+                    `</div>` +
+                    `<div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 24px;">` +
+                        `<button type="button" class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
+                        `<button type="button" class="btn btn-outline" style="color: var(--danger);" onclick="logoutBuyer()">Выйти из кабинета</button>` +
+                    `</div>` +
                 `</div>` +
             `</div>`;
     }
+
 
 
     async function cancelOrder(orderId) {
