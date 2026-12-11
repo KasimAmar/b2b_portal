@@ -1657,7 +1657,7 @@
         document.getElementById('orderModal').style.display = 'flex';
     }
 
-    function renderBuyerProfile() {
+        function renderBuyerProfile() {
         const box = document.getElementById('buyerProfileContent');
         if (!box || !currentClient) return;
         const delayText = currentClient.delayDays > 0 ? `Отсрочка платежа: ${currentClient.delayDays} дн.` : 'Предоплата 100%';
@@ -1671,10 +1671,13 @@
                 `<div class="crm-profile-item"><small>Условия оплаты по договору</small><strong>${delayText}</strong></div>` +
             `</div>` +
             `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
-                `<button type="button" class="btn" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
+                `<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>` +
+                `<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>` +
+                `<button type="button" class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
                 `<button type="button" class="btn btn-outline" style="color: var(--danger);" onclick="logoutBuyer()">Выйти из кабинета</button>` +
             `</div>`;
     }
+
 
     async function cancelOrder(orderId) {
         const order = orders.find(o => o.id === orderId);
@@ -1737,11 +1740,7 @@
                         '<div class="crm-reserve-head"><h3>◷ Активный резерв</h3><button type="button" class="crm-link-btn" data-page="buyer-reserves">Управление →</button></div>' +
                         '<div id="crmActiveReserveBody" style="font-size:13px; color:var(--text-muted);">Нет активных резервов</div>' +
                     '</div>' +
-                    '<div class="crm-price-btns">' +
-                        '<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>' +
-                        '<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>' +
                     '</div>' +
-                '</div>' +
                 '<div class="crm-home-col">' +
                     '<div class="card" style="margin-bottom:0;">' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">' +
