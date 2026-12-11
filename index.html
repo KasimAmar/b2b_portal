@@ -1865,7 +1865,6 @@
 
             const os = document.getElementById('crmOrdersStat');
             const myHistoryOrders = myOrders.filter(o => !(o.status === 'reserved' && o.expiresAt > now));
-            const os = document.getElementById('crmOrdersStat');
             if (os) os.textContent = String(myHistoryOrders.length);
 
 
