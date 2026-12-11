@@ -316,14 +316,14 @@
                     <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
                     <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
                 </div>
-                               <div style="min-width: 240px;">
-                    <label style="font-size: 12px;">
-                        Логотип компании (PNG/JPG)
-                        <span id="logoSavedBadge" style="display:none; color:var(--success); font-weight:700; margin-left:4px;">✓ загружен</span>
-                        <button type="button" id="clearLogoBtn" onclick="clearLogoImage()" style="display:none; background:none; border:0; color:var(--danger); font-size:11px; cursor:pointer; padding:0 4px;">✕ удалить</button>
-                    </label>
+                 <div style="min-width: 240px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <label for="adminLogoInput" style="font-size: 12px; margin: 0;">Логотип компании (PNG/JPG)</label>
+                        <button type="button" id="clearLogoBtn" onclick="clearLogoImage()" style="display:none; background:none; border:0; color:var(--danger); font-size:11px; font-weight:600; cursor:pointer; padding:0 4px;">✕ удалить</button>
+                    </div>
                     <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding: 5px 8px; min-height: 34px; font-size: 12px;">
                 </div>
+
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 16px;">
                 <div class="grid-2">
@@ -662,11 +662,9 @@
         if (document.getElementById('adminPromoTitle')) document.getElementById('adminPromoTitle').value = settings.promoTitle ?? 'Специальные предложения для вас';
         if (document.getElementById('adminPromoText')) document.getElementById('adminPromoText').value = settings.promoText ?? 'Получите дополнительную скидку 5% при заказе от 500 руб.';
         const clearPromoBtn = document.getElementById('clearPromoImgBtn');
-        if (clearPromoBtn) clearPromoBtn.style.display = settings.promoImage ? 'inline' : 'none';
-        const logoBadge = document.getElementById('logoSavedBadge');
+        if (clearPromoBtn) clearPromoBtn.style.display = settings.promoImage ? 'inline-block' : 'none';
         const clearLogoBtn = document.getElementById('clearLogoBtn');
-        if (logoBadge) logoBadge.style.display = settings.logo ? 'inline' : 'none';
-        if (clearLogoBtn) clearLogoBtn.style.display = settings.logo ? 'inline' : 'none';
+        if (clearLogoBtn) clearLogoBtn.style.display = settings.logo ? 'inline-block' : 'none';
 
         updateRatePreview();
         const hintEl = document.getElementById('settingsSummaryHint');
