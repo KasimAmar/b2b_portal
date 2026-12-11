@@ -177,9 +177,34 @@
         .crm-side-rate input { background: #fff; color: #111b35; padding: 5px 7px; min-height: 32px; font-size: 13px; border-radius: 7px; border: 0; }
         .crm-side-rate .btn { width: 100%; padding: 6px 10px; font-size: 12px; background: #fff; color: #1769e8; }
         .crm-side-rate .btn:hover { background: #eaf2ff; }
-        .crm-page[data-page="buyer-home"].is-current { display: flex; flex-direction: column; min-height: calc(100vh - 48px); }
-        #crmBuyerDashboard { flex: 1; display: flex; flex-direction: column; }
-        #crmPromoBanner { margin-top: auto; }
+                body.crm-redesigned .container,
+        body.crm-redesigned #buyerView,
+        body.crm-redesigned #catalogBox:not(.hidden),
+        body.crm-redesigned #catalogBox > .crm-pages {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: calc(100vh - 48px);
+        }
+        body.crm-redesigned #buyerView,
+        body.crm-redesigned #catalogBox:not(.hidden),
+        body.crm-redesigned #catalogBox > .crm-pages {
+            min-height: 0;
+        }
+        .crm-page[data-page="buyer-home"].is-current {
+            display: flex !important;
+            flex-direction: column;
+            flex: 1;
+        }
+        #crmBuyerDashboard {
+            flex: 1;
+            display: flex !important;
+            flex-direction: column;
+        }
+        #crmPromoBanner {
+            margin-top: auto !important;
+        }
+
 
     </style>
 </head>
@@ -745,7 +770,7 @@
         renderBuyerOrders();
 
         const dashboard = document.getElementById('crmBuyerDashboard');
-        if (dashboard) dashboard.style.display = 'block';
+        if (dashboard) dashboard.style.display = 'flex';
         if (window.crmUpdateStats) window.crmUpdateStats();
         if (window.crmNavigate) window.crmNavigate('buyer-home');
     }
