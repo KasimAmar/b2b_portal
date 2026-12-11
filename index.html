@@ -877,7 +877,7 @@
         if (cats.includes(previousValue)) select.value = previousValue;
     }
 
-        function getBasePriceBynNoVat(basePriceEurWithVat) {
+           function getBasePriceBynNoVat(basePriceEurWithVat) {
         const rate = (Number(settings.eurRate) || 1) * (1 + (Number(settings.rateMarkup) || 0) / 100);
         const eurNoVat = (Number(basePriceEurWithVat) || 0) / 1.2;
         return +(eurNoVat * rate).toFixed(2);
@@ -889,11 +889,15 @@
         return +(baseBynNoVat * (1 - discount / 100)).toFixed(2);
     }
 
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 20;
+
     function changePage(page) {
         currentPage = page;
         renderCatalog(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
 
     function renderCatalog(resetPage = false) {
         if (!resetPage && document.activeElement && document.activeElement.classList.contains('qty-input')) {
@@ -958,7 +962,6 @@
                 else if (avail <= 10) stockBadge = `<span class="badge badge-yellow">Мало (${avail} ${u})</span>`;
 
                 const safeSku = String(p.sku).replace(/'/g, "\\'");
-                                const safeSku = String(p.sku).replace(/'/g, "\\'");
                 const baseByn = getBasePriceBynNoVat(basePrice).toFixed(2);
 
 
