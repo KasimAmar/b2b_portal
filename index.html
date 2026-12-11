@@ -459,6 +459,13 @@
             </p>
             <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="orderSearchInput" placeholder="Поиск по № счета, клиенту или артикулу..." oninput="renderOrdersTable()" style="flex: 2; min-width: 220px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="orderSearchInput" placeholder="Поиск по № счета, клиенту или артикулу..." oninput="renderOrdersTable()" style="flex: 2; min-width: 220px;">
+                <select id="orderClientFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 180px;">
+                    <option value="">Все покупатели</option>
+                </select>
+                <select id="orderStatusFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
+
                 <select id="orderStatusFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
                     <option value="all">Все статусы</option>
                     <option value="reserved">Активный резерв</option>
@@ -1613,25 +1620,45 @@
         localStorage.setItem('b2b_products', JSON.stringify(products));
         populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
     }
+    function populateOrderClients() {
+        const select = document.getElementById('orderClientFilter');
+        if (!select) return;
+        const prevVal = select.value;
+        const names = [...new Set([
+            ...(clients || []).map(c => String(c.name || '').trim()),
+            ...(orders || []).map(o => String(o.clientName || '').trim())
+        ].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
 
-    function renderOrdersTable() {
+        select.innerHTML = '<option value="">Все покупатели</option>' + names.map(name => {
+            const safe = name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<option value="${safe}">${safe}</option>`;
+        }).join('');
+
+        if (names.includes(prevVal)) select.value = prevVal;
+    }
+
+        function renderOrdersTable() {
         const tbody = document.getElementById('ordersTableBody');
         if (!tbody) return;
+        populateOrderClients();
         const now = Date.now();
         const search = (document.getElementById('orderSearchInput')?.value || '').toLowerCase();
+        const clientFilter = (document.getElementById('orderClientFilter')?.value || '').trim();
         const statusFilter = document.getElementById('orderStatusFilter')?.value || 'all';
         const sortMode = document.getElementById('orderSort')?.value || 'newest';
 
         let filtered = orders.filter(o => {
             const itemsText = o.items.map(i => `${i.sku} ${i.name}`).join(' ').toLowerCase();
             const matchText = String(o.invoiceNum).includes(search) || o.clientName.toLowerCase().includes(search) || itemsText.includes(search);
+            const matchClient = !clientFilter || String(o.clientName || '').trim() === clientFilter;
             let matchStatus = true;
             if (statusFilter === 'paid') matchStatus = o.status === 'paid';
             else if (statusFilter === 'cancelled') matchStatus = o.status === 'cancelled';
             else if (statusFilter === 'expired') matchStatus = o.status === 'reserved' && o.expiresAt <= now;
             else if (statusFilter === 'reserved') matchStatus = o.status === 'reserved' && o.expiresAt > now;
-            return matchText && matchStatus;
+            return matchText && matchClient && matchStatus;
         });
+
 
         if (sortMode === 'oldest') filtered.sort((a, b) => a.id - b.id);
         else if (sortMode === 'sum_desc') filtered.sort((a, b) => b.totalWithVat - a.totalWithVat);
