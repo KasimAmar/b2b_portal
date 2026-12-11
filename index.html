@@ -1675,7 +1675,7 @@
         document.getElementById('orderModal').style.display = 'flex';
     }
 
-        function renderBuyerProfile() {
+           function renderBuyerProfile() {
         const box = document.getElementById('buyerProfileContent');
         if (!box || !currentClient) return;
         const delayText = currentClient.delayDays > 0 ? `Отсрочка платежа: ${currentClient.delayDays} дн.` : 'Предоплата 100%';
@@ -1688,11 +1688,15 @@
                 `<div class="crm-profile-item"><small>Персональная скидка</small><strong style="color: var(--success);">${currentClient.discount}%</strong></div>` +
                 `<div class="crm-profile-item"><small>Условия оплаты по договору</small><strong>${delayText}</strong></div>` +
             `</div>` +
-            `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
-                `<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>` +
-                `<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>` +
-                `<button type="button" class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
-                `<button type="button" class="btn btn-outline" style="color: var(--danger);" onclick="logoutBuyer()">Выйти из кабинета</button>` +
+            `<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">` +
+                `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
+                    `<button type="button" class="btn btn-success" onclick="downloadClientPriceExcel()">📊 Прайс-лист Excel</button>` +
+                    `<button type="button" class="btn" onclick="printClientPricePdf()">🖨️ Прайс-лист PDF</button>` +
+                `</div>` +
+                `<div style="display: flex; gap: 10px; flex-wrap: wrap;">` +
+                    `<button type="button" class="btn btn-outline" onclick="openChangeCodeModal()">🔑 Сменить код доступа</button>` +
+                    `<button type="button" class="btn btn-outline" style="color: var(--danger);" onclick="logoutBuyer()">Выйти из кабинета</button>` +
+                `</div>` +
             `</div>`;
     }
 
