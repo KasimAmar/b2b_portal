@@ -1897,7 +1897,7 @@
 
             const recentBody = document.getElementById('crmRecentOrdersBody');
             if (recentBody) {
-                const recent = myOrders.slice(0, 5);
+                const recent = myOrders.slice(0, 4);
                 if (recent.length === 0) {
                     recentBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">Заказов пока нет</td></tr>';
                 } else {
