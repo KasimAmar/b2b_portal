@@ -1713,7 +1713,7 @@
             if (cs) cs.textContent = count;
         }
 
-        function navigate(page) {
+                function navigate(page) {
             const isAdmin = page.startsWith('admin-');
             const host = isAdmin ? adminPages : buyerPages;
             host.querySelectorAll('.crm-page').forEach(p => p.classList.toggle('is-current', p.dataset.page === page));
@@ -1728,12 +1728,6 @@
             if (page === 'buyer-catalog') { populateCategories(); renderCatalog(false); }
             if (page === 'buyer-orders') renderBuyerOrders();
             if (page === 'buyer-reserves') renderBuyerReserves();
-
-            const crumb = document.getElementById('crmCrumb');
-            if (crumb) crumb.textContent = labels[page] || 'CRM';
-            if (page === 'buyer-home') updateStats();
-            if (page === 'buyer-catalog') { populateCategories(); renderCatalog(false); }
-            if (page === 'buyer-orders') renderBuyerOrders();
             if (page === 'admin-clients') renderClientsTable();
             if (page === 'admin-journal') renderOrdersTable();
         }
