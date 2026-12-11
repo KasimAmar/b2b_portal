@@ -400,14 +400,28 @@
                     <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="applyImportedPrice()">Применить загруженный прайс</button>
                 </div>
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                     <h4 style="margin: 0;">Ручное управление товарами</h4>
-                    <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="toggleProductForm()">+ Добавить товар</button>
+                        <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="clearPriceList()">🗑️ Удалить весь прайс-лист</button>
+                    </div>
                 </div>
-                <div class="grid-3" style="margin-bottom: 12px;">
-                    <input type="text" id="singleSku" placeholder="Артикул *"><input type="text" id="singleName" placeholder="Наименование товара *"><input type="number" step="0.01" id="singlePrice" placeholder="Базовая цена EUR *">
-                    <input type="number" id="singleStock" placeholder="Остаток (шт.)" value="100"><input type="text" id="singleCat" placeholder="Категория (необязательно)"><button type="button" class="btn" onclick="addSingleProduct()">Добавить / Обновить товар</button>
+                <div id="productFormWrap" class="hidden" style="background: #f8fafd; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px;">
+                    <div class="grid-3" style="margin-bottom: 12px;">
+                        <div><label>Артикул *</label><input type="text" id="singleSku" placeholder="Например: БЛ-1050"></div>
+                        <div><label>Наименование товара *</label><input type="text" id="singleName" placeholder="Название позиции"></div>
+                        <div><label>Базовая цена EUR (с НДС) *</label><input type="number" step="0.01" id="singlePrice" placeholder="0.00"></div>
+                        <div><label>Остаток (шт.)</label><input type="number" id="singleStock" placeholder="100" value="100"></div>
+                        <div><label>Ед. изм.</label><input type="text" id="singleUnit" placeholder="шт." value="шт."></div>
+                        <div><label>Категория</label><input type="text" id="singleCat" placeholder="Общий каталог"></div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="btn btn-outline" onclick="closeProductForm()">Отмена</button>
+                        <button type="button" class="btn btn-success" onclick="addSingleProduct()">Сохранить товар</button>
+                    </div>
                 </div>
+
                 <input type="text" id="adminProductSearch" placeholder="Поиск товара в текущем прайсе..." oninput="renderAdminProducts()" style="margin-bottom: 10px;">
                 <div style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
                     <table><thead><tr><th>Артикул</th><th>Наименование</th><th>Цена (EUR)</th><th>Остаток</th><th>Действие</th></tr></thead><tbody id="adminProductsTableBody"></tbody></table>
@@ -1616,43 +1630,68 @@
         showNotice('Прайс-лист полностью очищен!', 'Готово', '✅');
     }
 
-    function addSingleProduct() {
-        const sku = document.getElementById('singleSku').value.trim(), name = document.getElementById('singleName').value.trim();
-        const price = parseFloat(document.getElementById('singlePrice').value), stock = parseInt(document.getElementById('singleStock').value) || 0;
-        const category = document.getElementById('singleCat').value.trim() || 'Общий каталог';
-        if (!sku || !name || isNaN(price)) { showNotice('Заполните Артикул, Наименование и Цену в EUR!', 'Заполните поля', '⚠️'); return; }
-        const existingIdx = products.findIndex(p => p.sku.toLowerCase() === sku.toLowerCase());
-        const item = { sku, name, price, stock, category, weight: 0 };
-        if (existingIdx >= 0) products[existingIdx] = item; else products.unshift(item);
-        localStorage.setItem('b2b_products', JSON.stringify(products));
-        populateCategories(); renderAdminProducts(); if (currentClient) renderCatalog(true);
-        document.getElementById('singleSku').value = ''; document.getElementById('singleName').value = ''; document.getElementById('singlePrice').value = '';
-        showNotice(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен!`, 'Каталог обновлен', '✅');
+        function toggleProductForm() {
+        const wrap = document.getElementById('productFormWrap');
+        if (!wrap) return;
+        if (wrap.classList.contains('hidden')) {
+            closeProductForm();
+            wrap.classList.remove('hidden');
+            document.getElementById('singleSku')?.focus();
+        } else {
+            closeProductForm();
+        }
     }
 
-    function renderAdminProducts() {
-        const tbody = document.getElementById('adminProductsTableBody');
-        if (!tbody) return;
-        const search = (document.getElementById('adminProductSearch')?.value || '').toLowerCase();
-        const filtered = products.filter(p => String(p.sku || '').toLowerCase().includes(search) || String(p.name || '').toLowerCase().includes(search)).slice(0, 100);
-        tbody.innerHTML = filtered.map(p => `<tr>
-            <td><strong>${p.sku}</strong></td><td>${p.name}</td><td>${(parseFloat(p.price) || 0).toFixed(2)} €</td><td>${p.stock} шт.</td>
-            <td><div style="display: flex; gap: 6px; align-items: center;">
-                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="editSingleProduct('${String(p.sku).replace(/'/g, "\\'")}')">Изменить</button>
-                <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:12px;" onclick="deleteSingleProduct('${String(p.sku).replace(/'/g, "\\'")}')">Удалить</button>
-            </div></td>
-        </tr>`).join('');
-        const priceHint = document.getElementById('priceListSummaryHint');
-        if (priceHint) priceHint.textContent = `(В каталоге: ${products.length} поз.)`;
+    function closeProductForm() {
+        const wrap = document.getElementById('productFormWrap');
+        if (wrap) wrap.classList.add('hidden');
+        ['singleSku', 'singleName', 'singlePrice', 'singleCat'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        const st = document.getElementById('singleStock');
+        if (st) st.value = '100';
+        const un = document.getElementById('singleUnit');
+        if (un) un.value = 'шт.';
+    }
+
+    function addSingleProduct() {
+        const sku = document.getElementById('singleSku').value.trim();
+        const name = document.getElementById('singleName').value.trim();
+        const price = parseFloat(document.getElementById('singlePrice').value);
+        const stock = parseInt(document.getElementById('singleStock').value) || 0;
+        const unit = (document.getElementById('singleUnit')?.value || 'шт.').trim() || 'шт.';
+        const category = document.getElementById('singleCat').value.trim() || 'Общий каталог';
+        if (!sku || !name || isNaN(price)) { showNotice('Заполните Артикул, Наименование и Цену в EUR!', 'Заполните поля', '⚠️'); return; }
+
+        const existingIdx = products.findIndex(p => p.sku.toLowerCase() === sku.toLowerCase());
+        const existingWeight = existingIdx >= 0 ? (products[existingIdx].weight || 0) : 0;
+        const item = { sku, name, price, stock, unit, category, weight: existingWeight };
+
+        if (existingIdx >= 0) products[existingIdx] = item;
+        else products.unshift(item);
+
+        localStorage.setItem('b2b_products', JSON.stringify(products));
+        populateCategories();
+        renderAdminProducts();
+        if (currentClient) renderCatalog(true);
+        closeProductForm();
+        showNotice(existingIdx >= 0 ? `Артикул ${sku} обновлен!` : `Товар ${sku} добавлен!`, 'Каталог обновлен', '✅');
     }
 
     function editSingleProduct(sku) {
         const p = products.find(item => item.sku === sku);
         if (!p) return;
-        document.getElementById('singleSku').value = p.sku; document.getElementById('singleName').value = p.name;
-        document.getElementById('singlePrice').value = p.price; document.getElementById('singleStock').value = p.stock;
+        const wrap = document.getElementById('productFormWrap');
+        if (wrap) wrap.classList.remove('hidden');
+
+        document.getElementById('singleSku').value = p.sku;
+        document.getElementById('singleName').value = p.name;
+        document.getElementById('singlePrice').value = p.price;
+        document.getElementById('singleStock').value = p.stock;
+        if (document.getElementById('singleUnit')) document.getElementById('singleUnit').value = p.unit || 'шт.';
         document.getElementById('singleCat').value = p.category || '';
-        document.getElementById('singleSku').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        wrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function deleteSingleProduct(sku) {
