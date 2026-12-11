@@ -338,21 +338,20 @@
         </div>
     </div>
     <!-- ================= РЕЖИМ АДМИНИСТРАТОРА ================= -->
-    <div id="adminView" class="hidden">
-           <div class="card">
+        <div id="adminView" class="hidden">
+        <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
                 <div>
                     <h3 style="display: inline; margin: 0;">1. Настройки компании и брендирование</h3>
                     <span id="settingsSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
                 </div>
-                 <div style="min-width: 240px;">
+                <div style="min-width: 240px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <label for="adminLogoInput" style="font-size: 12px; margin: 0;">Логотип компании (PNG/JPG)</label>
                         <button type="button" id="clearLogoBtn" onclick="clearLogoImage()" style="display:none; background:none; border:0; color:var(--danger); font-size:11px; font-weight:600; cursor:pointer; padding:0 4px;">✕ удалить</button>
                     </div>
                     <input type="file" id="adminLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding: 5px 8px; min-height: 34px; font-size: 12px;">
                 </div>
-
             </div>
             <div style="border-top: 1px solid var(--border); padding-top: 16px;">
                 <div class="grid-2">
@@ -378,13 +377,12 @@
                             </div>
                             <input type="file" id="adminPromoImageInput" accept="image/*" onchange="handlePromoImageUpload(event)">
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
-               
-                <div class="card">
+
+        <div class="card">
             <div style="margin-bottom: 16px;">
                 <h3 style="display: inline; margin: 0;">2. Загрузка и редактирование прайс-листа</h3>
                 <span id="priceListSummaryHint" style="font-size: 13px; color: var(--text-muted); margin-left: 10px;"></span>
@@ -426,7 +424,6 @@
                 </div>
             </div>
         </div>
-
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
                 <h3 style="display: inline; margin: 0;">3. Оптовые клиенты и уровни скидок</h3>
@@ -476,13 +473,12 @@
             </table>
         </div>
 
-
         <div class="card">
             <h3 style="display: inline; margin: 0;">4. Журнал заказов и резервов</h3>
             <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">
                 Активные резервы автоматически уменьшают доступный остаток для других клиентов до истечения срока или оплаты.
             </p>
-                      <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
                 <input type="text" id="orderSearchInput" placeholder="Поиск по № счета, клиенту или артикулу..." oninput="renderOrdersTable()" style="flex: 2; min-width: 220px;">
                 <select id="orderClientFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 180px;">
                     <option value="">Все покупатели</option>
@@ -501,7 +497,6 @@
                     <option value="sum_asc">Сумма: дешевле ↑</option>
                 </select>
             </div>
-
             <div style="overflow-x: auto;">
                 <table>
                     <thead><tr><th>№ Счета</th><th>Дата</th><th>Покупатель</th><th>Позиции</th><th>Сумма с НДС</th><th>Статус / Таймер</th><th>Действия</th></tr></thead>
@@ -517,6 +512,7 @@
         </div>
     </div>
 </div>
+ 
 
 <!-- Модальные окна -->
 <div id="orderModal" class="modal">
