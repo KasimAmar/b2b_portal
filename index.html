@@ -432,20 +432,26 @@
                 <button class="btn" id="saveClientBtn" onclick="addClient()">Добавить</button>
             </div>
 
-            <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
-                <input type="text" id="clientSearchInput" placeholder="Поиск по названию клиента или коду..." oninput="renderClientsTable()" style="flex: 2; min-width: 200px;">
-                <select id="clientConditionFilter" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
-                    <option value="all">Все клиенты</option>
-                    <option value="has_discount">Со скидкой (> 0%)</option>
-                    <option value="has_delay">С отсрочкой (> 0 дн.)</option>
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="orderSearchInput" placeholder="Поиск по № счета, клиенту или артикулу..." oninput="renderOrdersTable()" style="flex: 2; min-width: 220px;">
+                <select id="orderClientFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 180px;">
+                    <option value="">Все покупатели</option>
                 </select>
-                <select id="clientSort" onchange="renderClientsTable()" style="flex: 1; min-width: 170px;">
-                    <option value="default">Без сортировки</option>
-                    <option value="name_asc">По названию (А–Я)</option>
-                    <option value="discount_desc">Скидка: больше ↓</option>
-                    <option value="delay_desc">Отсрочка: больше ↓</option>
+                <select id="orderStatusFilter" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
+                    <option value="all">Все статусы</option>
+                    <option value="reserved">Активный резерв</option>
+                    <option value="expired">Резерв истек</option>
+                    <option value="paid">Оплачен</option>
+                    <option value="cancelled">Отменен</option>
+                </select>
+                <select id="orderSort" onchange="renderOrdersTable()" style="flex: 1; min-width: 160px;">
+                    <option value="newest">Сначала новые ↓</option>
+                    <option value="oldest">Сначала старые ↑</option>
+                    <option value="sum_desc">Сумма: дороже ↓</option>
+                    <option value="sum_asc">Сумма: дешевле ↑</option>
                 </select>
             </div>
+
             <table>
                 <thead><tr><th>Клиент</th><th>Код доступа</th><th>Персональная скидка</th><th>Отсрочка по договору</th><th>Действие</th></tr></thead>
                 <tbody id="clientsTableBody"></tbody>
