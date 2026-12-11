@@ -165,6 +165,10 @@
         .crm-profile-item small { display: block; color: #748099; font-size: 12px; margin-bottom: 4px; }
         .crm-profile-item strong { font-size: 15px; color: #14203c; }
         @media(max-width: 1024px) { .crm-home-grid, .crm-profile-grid { grid-template-columns: 1fr; } .crm-promo-banner { flex-direction: column; align-items: flex-start; } }
+        .crm-side-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 6px 12px; border-top: 1px solid #ffffff1a; }
+        .crm-side-switch button { border: 1px solid #ffffff26; background: #ffffff0d; color: #c5d0e5; border-radius: 9px; padding: 8px 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s; text-align: center; line-height: 1.2; }
+        .crm-side-switch button:hover { background: #ffffff1c; color: #fff; }
+        .crm-side-switch button.is-active { background: #1769e8; border-color: #3485ff; color: #fff; box-shadow: 0 4px 12px #0758ce55; }
 
     </style>
 </head>
@@ -1703,7 +1707,7 @@
         const adminRoot = document.getElementById('adminView');
         if (!container || !buyerRoot || !adminRoot || !catalogRoot) return;
 
-        const sidebar = document.createElement('aside');
+                const sidebar = document.createElement('aside');
         sidebar.className = 'crm-sidebar';
         sidebar.innerHTML = '<div class="crm-brand"><div class="crm-brand-mark">C</div><div><strong>CRM</strong><small>B2B MANAGEMENT</small></div></div>' +
             '<div class="crm-nav-label">Рабочее пространство</div>' +
@@ -1718,8 +1722,10 @@
             '<button type="button" data-page="admin-journal" data-admin-only><span class="nav-ico">▧</span>Заказы и резервы</button>' +
             '<button type="button" data-page="admin-company" data-admin-only><span class="nav-ico">⚙</span>Компания и настройки</button></nav>' +
             '<div class="crm-sidebar-spacer"></div>' +
+            '<div class="crm-side-switch"><button type="button" id="crmSwitchBuyer" class="is-active">Кабинет<br>покупателя</button><button type="button" id="crmSwitchAdmin">Кабинет<br>поставщика</button></div>' +
             '<div class="crm-user"><div class="crm-avatar">U</div><div><strong id="crmSideUser">Пользователь</strong><small id="crmSideRole">Кабинет покупателя</small></div></div>';
         document.body.insertBefore(sidebar, container);
+
 
         const top = document.createElement('div');
         top.className = 'crm-topbar';
@@ -1955,10 +1961,10 @@
             const isBuyer = mode !== 'admin';
             sidebar.querySelectorAll('[data-buyer-only]').forEach(x => x.style.display = isBuyer ? 'flex' : 'none');
             sidebar.querySelectorAll('[data-admin-only]').forEach(x => x.style.display = isBuyer ? 'none' : 'flex');
-            document.getElementById('crmCrumb').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
             document.getElementById('crmSideRole').textContent = isBuyer ? 'Кабинет покупателя' : 'Кабинет поставщика';
-            if (modeBuyer) modeBuyer.classList.toggle('btn-outline', !isBuyer);
-            if (modeAdmin) modeAdmin.classList.toggle('btn-outline', isBuyer);
+            if (modeBuyer) modeBuyer.classList.toggle('is-active', isBuyer);
+            if (modeAdmin) modeAdmin.classList.toggle('is-active', !isBuyer);
+
             updateStats();
             navigate(targetPage || (isBuyer ? 'buyer-home' : 'admin-home'));
         }
